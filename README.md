@@ -44,6 +44,21 @@ The analytics app reads existing Home Assistant entities. It does not generate a
 
 An active bus alone does not establish freshness of every individual sensor value.
 
+## AI & Machine Learning vision
+
+Thermia AI PRO aims to learn the relationship between outdoor conditions, house temperature and heat pump operation using persistent local history.
+
+- **House intelligence:** thermal inertia, cooling and recovery.
+- **Heating intelligence:** adaptive heating baselines and heating curve assessment.
+- **Compressor intelligence:** modulation patterns, cycle statistics and anomaly detection.
+- **Hot water and defrost intelligence:** independent operational baselines.
+- **Predictive analytics:** future temperature and heating-demand estimates with confidence indicators.
+- **AI Advisor:** understandable, read-only recommendations.
+
+The planned approach starts with interpretable regression and adaptive statistical models on the HAOS host. No cloud AI or automatic control is required.
+
+Read the full [AI and Machine Learning design](docs/machine-learning.md). These capabilities are planned; v0.1.3 is the data collection and dashboard foundation.
+
 ## Next steps
 
 Historical charts, compressor cycle statistics, operating-mode durations, thermal house modelling, anomaly detection and intelligent daily summaries.

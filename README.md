@@ -24,6 +24,10 @@ The HAOS app is running on the development system, collecting data at 60-second 
 
 ## Dashboard
 
+![Home Assistant dashboard concept](assets/dashboard-concept.svg)
+
+*Illustrative dashboard concept, not a live screenshot. Learned AI recommendations are planned.*
+
 Health, Compressor, House, Heating, Hot Water, Defrost, AI Memory and Advisor panels, plus technical diagnostics. The current Advisor reports collection status; it does not yet generate learned recommendations.
 
 ## Architecture

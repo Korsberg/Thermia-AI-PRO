@@ -24,7 +24,7 @@ The HAOS app is running on the development system, collecting data at 60-second 
 
 ## Dashboard
 
-![Home Assistant dashboard concept](assets/dashboard-concept.svg)
+![Home Assistant dashboard concept](assets/dashboard-preview.svg)
 
 *Illustrative dashboard concept, not a live screenshot. Learned AI recommendations are planned.*
 

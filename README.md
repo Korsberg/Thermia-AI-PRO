@@ -1,3 +1,7 @@
+![Thermia AI PRO banner](assets/banner.svg)
+
+![Preview](https://img.shields.io/badge/version-v0.1.3-blue) ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-OS-18BCF2) ![Local](https://img.shields.io/badge/analytics-local-green) ![Status](https://img.shields.io/badge/status-development%20preview-orange)
+
 # Thermia AI Intelligence PRO
 
 Local heat pump analytics and intelligent diagnostics for Thermia iTec XT and Home Assistant OS.
@@ -24,6 +28,8 @@ Health, Compressor, House, Heating, Hot Water, Defrost, AI Memory and Advisor pa
 
 ## Architecture
 
+![Local data architecture](assets/architecture.svg)
+
 Thermia iTec XT → RS485/DCM → ESP32-S3 gateway → Home Assistant → Thermia AI PRO → SQLite and dashboard.
 
 The analytics app reads existing Home Assistant entities. It does not generate additional RS485 traffic or issue parameter writes. The existing gateway firmware and its write controls remain separate projects.
@@ -43,6 +49,13 @@ An active bus alone does not establish freshness of every individual sensor valu
 Historical charts, compressor cycle statistics, operating-mode durations, thermal house modelling, anomaly detection and intelligent daily summaries.
 
 See [CHANGELOG](CHANGELOG.md), [ROADMAP](ROADMAP.md) and [architecture](docs/architecture.md).
+
+## Related projects
+
+- [Thermia iTec DCM ESPHome](https://github.com/Korsberg/thermia-itec-dcm-esphome) — companion gateway firmware project.
+- [OpenDCM](https://github.com/Korsberg/OpenDCM) — related DCM project.
+- [Home Assistant](https://www.home-assistant.io/) — local home automation platform.
+- [ESPHome](https://esphome.io/) — ESP32 firmware platform.
 
 ## Availability
 

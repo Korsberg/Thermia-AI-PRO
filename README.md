@@ -1,34 +1,52 @@
 ![Thermia AI PRO banner](assets/banner.svg)
 
-![Preview](https://img.shields.io/badge/version-v0.1.3-blue) ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-OS-18BCF2) ![Local](https://img.shields.io/badge/analytics-local-green) ![Status](https://img.shields.io/badge/status-development%20preview-orange)
+![Preview](https://img.shields.io/badge/version-v0.4.1-blue) ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-OS-18BCF2) ![Local](https://img.shields.io/badge/analytics-local-green) ![Status](https://img.shields.io/badge/status-development%20preview-orange)
 
 # Thermia AI Intelligence PRO
 
 Local heat pump analytics and intelligent diagnostics for Thermia iTec XT and Home Assistant OS.
 
-**Development preview: v0.1.3 — Dashboard Edition (2026-11-30)**
+**Development preview: v0.4.1 — AI Assistant & Documentation Edition (2026-12-02)**
 
 The goal is to understand how the heat pump and the house work together, using local operational data rather than cloud services.
 
 ## Current status
 
-The HAOS app is running on the development system, collecting data at 60-second intervals and storing history in SQLite. The dashboard is operational and history has survived application updates. Extended validation is in progress.
+v0.4.1 is running on the development HAOS system with persistent SQLite history and a 60-second collection interval.
 
 | Area | Status |
 | --- | --- |
 | HAOS app and dashboard | Operational |
-| DCM communication monitoring | Initial validation passed |
-| Historical data collection | Active |
-| Space heating, hot water and defrost separation | Implemented; live cycle validation pending |
-| Adaptive models and anomaly detection | Planned |
+| Digital Twin XT10 | Operational; schematic, not verified physical piping |
+| Historical charts | 24 hours, 7 days and 30 days |
+| Heating curve assessment | Implemented; requires sufficient varied observations |
+| Compressor and operating-mode statistics | Implemented |
+| Hot water and TOP-UP status | Displayed; TOP-UP is a candidate field |
+| Local Swedish AI Assistant | Rule-based, no LLM or external calls |
+| Personal 24-hour report | Implemented |
+| Energy integration | Supported; individual mappings and live validation required |
+| Offline documentation | Documentation / Help link available |
+| Adaptive predictive models and notifications | Planned |
 
 ## Dashboard
 
 ![Home Assistant dashboard concept](assets/dashboard-preview.svg)
 
-*Illustrative dashboard concept, not a live screenshot. Learned AI recommendations are planned.*
+*Illustrative earlier dashboard concept, not a live screenshot.*
 
-Health, Compressor, House, Heating, Hot Water, Defrost, AI Memory and Advisor panels, plus technical diagnostics. The current Advisor reports collection status; it does not yet generate learned recommendations.
+The current dashboard includes the Digital Twin, fan speed, compressor frequency, condenser temperatures, heating and tank temperatures, heating curve assessment, AI Assistant, personal operating overview, AI Memory, historical charts and technical diagnostics.
+
+### Live development validation — 2026-12-02
+
+The installed v0.4.1 dashboard displayed the following observations over the latest 24 hours:
+
+- 1,430 accepted samples; zero observed internal gaps.
+- 10 observed compressor starts, 11 compressor periods and approximately 11.3 hours of sampled compressor operation.
+- 13 space-heating periods, two hot-water periods and zero defrost periods.
+- Room temperature range: 20.5–20.9 °C.
+- Bus OK and zero reported dropped frames at the screenshot time.
+
+These are observations from one installation, not general performance guarantees. Sampling and window boundaries may hide transitions. The heating curve assessment correctly withheld advice because its available observations lacked outdoor-temperature variation.
 
 ## Architecture
 
@@ -61,11 +79,11 @@ Thermia AI PRO aims to learn the relationship between outdoor conditions, house 
 
 The planned approach starts with interpretable regression and adaptive statistical models on the HAOS host. No cloud AI or automatic control is required.
 
-Read the full [AI and Machine Learning design](docs/machine-learning.md). These capabilities are planned; v0.1.3 is the data collection and dashboard foundation.
+Read the full [AI and Machine Learning design](docs/machine-learning.md). Adaptive learning and predictive capabilities remain planned. v0.4.1 provides descriptive analytics, a preliminary heating curve assessment and a rule-based assistant grounded in local reports.
 
 ## Next steps
 
-Historical charts, compressor cycle statistics, operating-mode durations, thermal house modelling, anomaly detection and intelligent daily summaries.
+Further validate energy mappings, thermal house modelling, adaptive anomaly detection, predictive analytics and optional notifications. A local language model remains a future option.
 
 See [CHANGELOG](CHANGELOG.md), [ROADMAP](ROADMAP.md) and [architecture](docs/architecture.md).
 
@@ -78,6 +96,6 @@ See [CHANGELOG](CHANGELOG.md), [ROADMAP](ROADMAP.md) and [architecture](docs/arc
 
 ## Availability
 
-This repository currently documents the development preview. Installable source code and releases will be published after review. It is not yet a Home Assistant app repository ready for installation.
+This repository currently documents the development preview running on the development HAOS system. Installable source code and releases will be published after review. It is not yet a Home Assistant app repository ready for installation.
 
 Independent community project; not an official Thermia product.

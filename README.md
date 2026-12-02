@@ -34,15 +34,15 @@ v0.4.1 is running on the development HAOS system with persistent SQLite history 
 
 Five dashboard images supplied by the project owner (December 2, 2026).
 
-![Thermia AI PRO v0.4.1 dashboard view 1](assets/screenshots/ChatGPT%20Image%20Dec%202%2C%202026%2C%2008_32_03%20AM.png)
+![Digital Twin XT10](assets/screenshots/ChatGPT%20Image%20Dec%202%2C%202026%2C%2008_33_06%20AM.png)
 
-![Thermia AI PRO v0.4.1 dashboard view 2](assets/screenshots/ChatGPT%20Image%20Dec%202%2C%202026%2C%2008_32_26%20AM.png)
+![Heating curve and AI Assistant](assets/screenshots/ChatGPT%20Image%20Dec%202%2C%202026%2C%2008_32_03%20AM.png)
 
-![Thermia AI PRO v0.4.1 dashboard view 3](assets/screenshots/ChatGPT%20Image%20Dec%202%2C%202026%2C%2008_32_36%20AM.png)
+![Personal operating overview](assets/screenshots/ChatGPT%20Image%20Dec%202%2C%202026%2C%2008_32_26%20AM.png)
 
-![Thermia AI PRO v0.4.1 dashboard view 4](assets/screenshots/ChatGPT%20Image%20Dec%202%2C%202026%2C%2008_32_44%20AM.png)
+![AI Memory and historical charts](assets/screenshots/ChatGPT%20Image%20Dec%202%2C%202026%2C%2008_32_36%20AM.png)
 
-![Thermia AI PRO v0.4.1 dashboard view 5](assets/screenshots/ChatGPT%20Image%20Dec%202%2C%202026%2C%2008_33_06%20AM.png)
+![AI Advisor and diagnostics](assets/screenshots/ChatGPT%20Image%20Dec%202%2C%202026%2C%2008_32_44%20AM.png)
 
 The current dashboard includes the Digital Twin, fan speed, compressor frequency, condenser temperatures, heating and tank temperatures, heating curve assessment, AI Assistant, personal operating overview, AI Memory, historical charts and technical diagnostics.
 

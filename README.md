@@ -106,6 +106,8 @@ See [CHANGELOG](CHANGELOG.md), [ROADMAP](ROADMAP.md) and [architecture](docs/arc
 
 ## Availability
 
-This repository currently documents the development preview running on the development HAOS system. Installable source code and releases will be published after review. It is not yet a Home Assistant app repository ready for installation.
+> **Public release coming later.** Thermia AI PRO is currently undergoing live testing and validation on the development HAOS system. The source code and downloadable installation ZIP will be published after installation, sensor mapping and upgrade procedures have been validated for other users. No release date has been announced.
+
+This repository currently provides documentation and development progress. It is not yet an installable Home Assistant app repository.
 
 Independent community project; not an official Thermia product.

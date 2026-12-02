@@ -1,18 +1,18 @@
 ![Thermia AI PRO banner](assets/banner.svg)
 
-![Preview](https://img.shields.io/badge/version-v0.4.1-blue) ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-OS-18BCF2) ![Local](https://img.shields.io/badge/analytics-local-green) ![Status](https://img.shields.io/badge/status-development%20preview-orange)
+![Preview](https://img.shields.io/badge/version-v0.5.0%20experimental-blue) ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-OS-18BCF2) ![Local](https://img.shields.io/badge/analytics-local-green) ![Status](https://img.shields.io/badge/status-development%20preview-orange)
 
 # Thermia AI Intelligence PRO
 
 Local heat pump analytics and intelligent diagnostics for Thermia iTec XT and Home Assistant OS.
 
-**Development preview: v0.4.1 — AI Assistant & Documentation Edition (2026-12-02)**
+**Development preview: v0.5.0 experimental — local machine learning (2026-12-02)**
 
 The goal is to understand how the heat pump and the house work together, using local operational data rather than cloud services.
 
 ## Current status
 
-v0.4.1 is running on the development HAOS system with persistent SQLite history and a 60-second collection interval.
+v0.5.0 experimental is running on the development HAOS system with persistent SQLite history and a 60-second collection interval. Training awaits sufficient history; field performance remains unvalidated.
 
 | Area | Status |
 | --- | --- |
@@ -26,9 +26,14 @@ v0.4.1 is running on the development HAOS system with persistent SQLite history 
 | Personal 24-hour report | Implemented |
 | Energy integration | Supported; individual mappings and live validation required |
 | Offline documentation | Documentation / Help link available |
-| Adaptive predictive models and notifications | Planned |
+| Experimental machine-learning models | Implemented; training requires sufficient history and temperature variation |
+| Notifications | Planned |
 
 ## Dashboard
+
+### v0.5.0 experimental dashboard
+
+![v0.5.0 experimental dashboard](assets/screenshots/thermia-ai-pro-v0.5.0.png)
 
 ### v0.4.1 dashboard gallery
 
@@ -76,6 +81,19 @@ The analytics app reads existing Home Assistant entities. It does not generate a
 
 An active bus alone does not establish freshness of every individual sensor value.
 
+## Experimental local machine learning in v0.5.0
+
+The four models are trained locally without automatic control of the heat pump:
+
+| Model | Experimental task |
+| --- | --- |
+| Linear Regression | Estimates supply temperature using outdoor, room and target temperatures. |
+| Gradient Boosting | Estimates supply temperature using nonlinear relationships. |
+| Random Forest | Estimates compressor frequency from those temperatures. |
+| Isolation Forest | Flags unusual combinations of temperatures and compressor frequency; a flag is not a diagnosis. |
+
+Training uses up to 10,000 valid space-heating samples, at most daily in normal operation, with one computation thread. It requires at least 500 samples spanning seven days and 3 °C of outdoor-temperature variation in the training portion. The newest 20% is held out chronologically for validation. Model status shows validation error or anomaly fraction. The results are experimental, and real-world performance remains unvalidated. The assistant is separate, rule-based and local; no Qwen model is included.
+
 ## AI & Machine Learning vision
 
 Thermia AI PRO aims to learn the relationship between outdoor conditions, house temperature and heat pump operation using persistent local history.
@@ -89,11 +107,11 @@ Thermia AI PRO aims to learn the relationship between outdoor conditions, house 
 
 The planned approach starts with interpretable regression and adaptive statistical models on the HAOS host. No cloud AI or automatic control is required.
 
-Read the full [AI and Machine Learning design](docs/machine-learning.md). Adaptive learning and predictive capabilities remain planned. v0.4.1 provides descriptive analytics, a preliminary heating curve assessment and a rule-based assistant grounded in local reports.
+Read the full [AI and Machine Learning design](docs/machine-learning.md). The broader capabilities described there remain a vision. The experimental v0.5.0 implementation above is narrower and requires field validation.
 
 ## Next steps
 
-Further validate energy mappings, thermal house modelling, adaptive anomaly detection, predictive analytics and optional notifications. A local language model remains a future option.
+Further validate energy mappings, thermal house modelling, adaptive anomaly detection, predictive analytics and optional notifications. The current experimental build does not use a language model.
 
 See [CHANGELOG](CHANGELOG.md), [ROADMAP](ROADMAP.md) and [architecture](docs/architecture.md).
 

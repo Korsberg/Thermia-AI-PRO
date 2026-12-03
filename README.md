@@ -1,131 +1,105 @@
 ![Thermia AI PRO banner](assets/banner.svg)
 
-![Preview](https://img.shields.io/badge/version-v0.5.0%20experimental-blue) ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-OS-18BCF2) ![Local](https://img.shields.io/badge/analytics-local-green) ![Status](https://img.shields.io/badge/status-development%20preview-orange)
+![Version](https://img.shields.io/badge/version-v0.6.0-blue) ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-OS-18BCF2) ![Local](https://img.shields.io/badge/analytics-local-green) ![Status](https://img.shields.io/badge/status-development%20preview-orange)
 
 # Thermia AI Intelligence PRO
 
-Local heat pump analytics and intelligent diagnostics for Thermia iTec XT and Home Assistant OS.
+Local analytics and machine learning for the Thermia iTec XT10 heat pump in Home Assistant OS.
 
-**Development preview: v0.5.0 experimental — local machine learning (2026-12-02)**
+Thermia AI PRO learns how **your** heat pump and **your** house behave from their own measurements. It explains what it finds and gives advice. It never controls the heat pump.
 
-The goal is to understand how the heat pump and the house work together, using local operational data rather than cloud services.
+**Development preview: v0.6.0 (2026-12-03)**. The app has been rewritten from scratch.
 
-## Current status
+## What it does
 
-v0.5.0 experimental is running on the development HAOS system with persistent SQLite history and a 60-second collection interval. Training awaits sufficient history; field performance remains unvalidated.
-
-| Area | Status |
+| Area | v0.6.0 |
 | --- | --- |
-| HAOS app and dashboard | Operational |
-| Digital Twin XT10 | Operational; schematic, not verified physical piping |
-| Historical charts | 24 hours, 7 days and 30 days |
-| Heating curve assessment | Implemented; requires sufficient varied observations |
-| Compressor and operating-mode statistics | Implemented |
-| Hot water and TOP-UP status | Displayed; TOP-UP is a candidate field |
-| Local Swedish AI Assistant | Rule-based, no LLM or external calls |
-| Personal 24-hour report | Implemented |
-| Energy integration | Supported; individual mappings and live validation required |
-| Offline documentation | Documentation / Help link available |
-| Experimental machine-learning models | Implemented; training requires sufficient history and temperature variation |
-| Notifications | Planned |
+| Data collection | Every 60 s. Heat-pump values are stored only while the bus is verified (Bus OK, increasing frame counter, fresh frame). Electricity meter, price and humidity are stored even when it is not. |
+| Energy | kWh per hour and day, split into space heating and hot water. Cost uses the price that applied at the time. |
+| Energy signature | Daily kWh against outdoor temperature: what each degree colder costs. Flags days that deviate. |
+| Hourly consumption model | Gradient Boosting predicts hourly kWh. Used for "today vs expected". Validated against a simple rule of thumb. |
+| House model | Grey-box thermal model: time constant, how fast the house cools down without heat, kWh needed to store +1 °C. |
+| Heating curve analysis | Shows whether the room drifts from its setpoint as it gets colder, i.e. whether the curve is too flat or too steep. |
+| Electricity price advice | Uses 15-minute prices including fees. Shows whether preheating before the most expensive hours pays off, with heat losses included, and when hot water is cheapest to heat. |
+| Defrost | Learns a normal defrost rate per outdoor-temperature band and flags unusual days. |
+| Compressor | Starts, runtime and short cycles. |
+| Gateway health | Bus coverage, dropped frames, heap and frame age, plus an Isolation Forest anomaly model. |
+| Assistant | Swedish, local and rule-based. Answers with your own numbers. No language model, nothing leaves the house. |
+| AI report | A text summary to paste into an AI chat or a GitHub issue for deeper analysis. |
+| Home Assistant sensors | Optional `sensor.thermia_ai_*` entities (energy today, deviation, time constant, kWh per degree, warnings, price advice). |
+
+All models run locally on the HAOS host using one CPU thread and are retrained every six hours. The **Learning** tab shows how far each model has come. As a rule of thumb, the energy models are ready after about a week, and the house model and curve analysis become reliable after two to three weeks of varied weather.
 
 ## Dashboard
 
-### v0.5.0 experimental dashboard
+The app opens as a panel in Home Assistant through ingress. The user interface is in Swedish.
 
-![v0.5.0 experimental dashboard](assets/screenshots/thermia-ai-pro-v0.5.0.png)
+> The screenshots below were rendered with **simulated test data** (25 days of a synthetic house and heat pump) during development of v0.6.0. They show the layout, not measurements from a real installation.
 
-### v0.4.1 dashboard gallery
+**Overview:** findings and advice, the XT10 digital twin and the last 48 hours.
 
-Five dashboard images supplied by the project owner (December 2, 2026).
+![Overview](assets/screenshots/v0.6.0-overview.png)
 
-![Digital Twin XT10](assets/screenshots/ChatGPT%20Image%20Dec%202%2C%202026%2C%2008_33_06%20AM.png)
+**Energy:** daily consumption split into heating and hot water, daily cost, the energy signature and the hourly model.
 
-![Heating curve and AI Assistant](assets/screenshots/ChatGPT%20Image%20Dec%202%2C%202026%2C%2008_32_03%20AM.png)
+![Energy](assets/screenshots/v0.6.0-energy.png)
 
-![Personal operating overview](assets/screenshots/ChatGPT%20Image%20Dec%202%2C%202026%2C%2008_32_26%20AM.png)
+**House:** thermal model, heating curve analysis and room temperature against setpoint.
 
-![AI Memory and historical charts](assets/screenshots/ChatGPT%20Image%20Dec%202%2C%202026%2C%2008_32_36%20AM.png)
+![House](assets/screenshots/v0.6.0-house.png)
 
-![AI Advisor and diagnostics](assets/screenshots/ChatGPT%20Image%20Dec%202%2C%202026%2C%2008_32_44%20AM.png)
+**Electricity price:** the coming 24 hours with the cheapest and most expensive hours, and advice.
 
-The current dashboard includes the Digital Twin, fan speed, compressor frequency, condenser temperatures, heating and tank temperatures, heating curve assessment, AI Assistant, personal operating overview, AI Memory, historical charts and technical diagnostics.
+![Electricity price](assets/screenshots/v0.6.0-electricity-price.png)
 
-### Live development validation — 2026-12-02
+**Hot water and operation:** hot-water cycles, kWh per cycle, start hours, defrost baseline and compressor statistics.
 
-The installed v0.4.1 dashboard displayed the following observations over the latest 24 hours:
+![Hot water and operation](assets/screenshots/v0.6.0-hot-water-and-operation.png)
 
-- 1,430 accepted samples; zero observed internal gaps.
-- 10 observed compressor starts, 11 compressor periods and approximately 11.3 hours of sampled compressor operation.
-- 13 space-heating periods, two hot-water periods and zero defrost periods.
-- Room temperature range: 20.5–20.9 °C.
-- Bus OK and zero reported dropped frames at the screenshot time.
+**Learning:** what the models have learned so far.
 
-These are observations from one installation, not general performance guarantees. Sampling and window boundaries may hide transitions. The heating curve assessment correctly withheld advice because its available observations lacked outdoor-temperature variation.
+![Learning](assets/screenshots/v0.6.0-learning.png)
 
 ## Architecture
 
 ![Local data architecture](assets/architecture.svg)
 
-Thermia iTec XT → RS485/DCM → ESP32-S3 gateway → Home Assistant → Thermia AI PRO → SQLite and dashboard.
+Thermia iTec XT10 → RS485/DCM → ESP32-S3 gateway ([firmware project](https://github.com/Korsberg/thermia-itec-dcm-esphome)) → Home Assistant → Thermia AI PRO → its own SQLite database and dashboard.
 
-The analytics app reads existing Home Assistant entities. It does not generate additional RS485 traffic or issue parameter writes. The existing gateway firmware and its write controls remain separate projects.
+- The app reads Home Assistant states through the Supervisor API. It does not call HA services and never uses the Home Assistant recorder database.
+- It creates no RS485 traffic and never writes heat-pump parameters. The gateway's manual write controls are a separate project.
+- Its only optional write is updating its own `sensor.thermia_ai_*` states.
 
-## Development principles
+The app is built from these modules:
 
-- Local processing and persistent history.
-- Separate space heating, domestic hot water and defrost analysis.
-- Preserve stable DCM communication.
-- Distinguish observed measurements from inferred or learned values.
-- No automatic heat pump control.
-
-An active bus alone does not establish freshness of every individual sensor value.
-
-## Experimental local machine learning in v0.5.0
-
-The four models are trained locally without automatic control of the heat pump:
-
-| Model | Experimental task |
+| Module | Responsibility |
 | --- | --- |
-| Linear Regression | Estimates supply temperature using outdoor, room and target temperatures. |
-| Gradient Boosting | Estimates supply temperature using nonlinear relationships. |
-| Random Forest | Estimates compressor frequency from those temperatures. |
-| Isolation Forest | Flags unusual combinations of temperatures and compressor frequency; a flag is not a diagnosis. |
+| `collector` | Entity discovery, validation and bus verification |
+| `store` | SQLite schema 2, migration with automatic backup, retention |
+| `analytics` | Hourly and daily aggregation, cycles, energy signature, house model, curve, defrost, price advice |
+| `models` | scikit-learn models (Gradient Boosting, Isolation Forest), periodic training |
+| `insights` | Combines all results into findings and learning progress |
+| `assistant` | Swedish question answering and the AI report |
+| `web` | Offline ingress dashboard (no external resources) |
 
-Training uses up to 10,000 valid space-heating samples, at most daily in normal operation, with one computation thread. It requires at least 500 samples spanning seven days and 3 °C of outdoor-temperature variation in the training portion. The newest 20% is held out chronologically for validation. Model status shows validation error or anomaly fraction. The results are experimental, and real-world performance remains unvalidated. The assistant is separate, rule-based and local; no Qwen model is included.
+## Limits
 
-## AI & Machine Learning vision
+- There is no flow meter, so delivered heat and COP cannot be measured. The house model therefore works in kWh of **electricity**, with the heat pump's efficiency included.
+- Sun, a wood stove, airing and guests appear as noise. Advice is based on averages over many days.
+- All recommendations are advisory. To try one, change the setting yourself on the heat pump or with the gateway's write controls.
 
-Thermia AI PRO aims to learn the relationship between outdoor conditions, house temperature and heat pump operation using persistent local history.
-
-- **House intelligence:** thermal inertia, cooling and recovery.
-- **Heating intelligence:** adaptive heating baselines and heating curve assessment.
-- **Compressor intelligence:** modulation patterns, cycle statistics and anomaly detection.
-- **Hot water and defrost intelligence:** independent operational baselines.
-- **Predictive analytics:** future temperature and heating-demand estimates with confidence indicators.
-- **AI Advisor:** understandable, read-only recommendations.
-
-The planned approach starts with interpretable regression and adaptive statistical models on the HAOS host. No cloud AI or automatic control is required.
-
-Read the full [AI and Machine Learning design](docs/machine-learning.md). The broader capabilities described there remain a vision. The experimental v0.5.0 implementation above is narrower and requires field validation.
-
-## Next steps
-
-Further validate energy mappings, thermal house modelling, adaptive anomaly detection, predictive analytics and optional notifications. The current experimental build does not use a language model.
-
-See [CHANGELOG](CHANGELOG.md), [ROADMAP](ROADMAP.md) and [architecture](docs/architecture.md).
+Read more in [AI and machine learning](docs/machine-learning.md), the [CHANGELOG](CHANGELOG.md) and the [ROADMAP](ROADMAP.md).
 
 ## Related projects
 
-- [Thermia iTec DCM ESPHome](https://github.com/Korsberg/thermia-itec-dcm-esphome) — companion gateway firmware project.
-- [OpenDCM](https://github.com/Korsberg/OpenDCM) — related DCM project.
-- [Home Assistant](https://www.home-assistant.io/) — local home automation platform.
-- [ESPHome](https://esphome.io/) — ESP32 firmware platform.
+- [Thermia iTec DCM ESPHome](https://github.com/Korsberg/thermia-itec-dcm-esphome): the companion gateway firmware.
+- [OpenDCM](https://github.com/Korsberg/OpenDCM): a related DCM project.
+- [Home Assistant](https://www.home-assistant.io/) and [ESPHome](https://esphome.io/).
 
 ## Availability
 
-> **Public release coming later.** Thermia AI PRO is currently undergoing live testing and validation on the development HAOS system. The source code and downloadable installation ZIP will be published after installation, sensor mapping and upgrade procedures have been validated for other users. No release date has been announced.
+> **Public release coming later.** Thermia AI PRO is being tested on the development HAOS system. The source code and installation ZIP will be published once installation, sensor mapping and upgrades have been validated for other users. No release date has been announced.
 
-This repository currently provides documentation and development progress. It is not yet an installable Home Assistant app repository.
+This repository currently holds documentation and development progress. It is not yet an installable Home Assistant app repository.
 
-Independent community project; not an official Thermia product.
+This is an independent community project, not an official Thermia product.

@@ -1,20 +1,58 @@
 # Changelog
 
-## v0.1.3 — Dashboard Edition (2026-11-30)
-- Added graphical dashboard with operating status and diagnostic panels.
-- Existing history retained during update.
-- Initial dashboard and collection operation observed.
+These are development milestones. No downloadable releases are published in this repository yet.
+
+## v0.6.0 (2026-12-03)
+
+The app was rewritten from scratch.
+
+- New modular code: collector, store, analytics, models, insights, assistant, web.
+- Database schema 2: samples now also hold electricity power and energy, price, heating curve, operating-mode flags, gateway health and humidity. Migration from schema 1 is automatic and first writes a backup.
+- Electricity meter, price and humidity are stored even when the heat-pump bus is not verified.
+- New models: energy signature, hourly consumption model (Gradient Boosting), grey-box house model (time constant and heat storage), heating curve analysis, defrost baseline per outdoor temperature, gateway anomaly detection (Isolation Forest).
+- Electricity price advice from 15-minute prices including fees: whether preheating pays off (heat losses included) and the cheapest time to heat hot water.
+- "Today vs expected" consumption comparison.
+- New assistant that answers with the installation's own numbers, plus an AI report to copy.
+- New tabbed dashboard in local time, with charts and a learning-progress view. Works offline.
+- Optional `sensor.thermia_ai_*` entities in Home Assistant.
+- The app now starts automatically with Home Assistant.
+- Removed the v0.5.0 models that predicted supply temperature. They only reproduced the heat pump's own heating curve.
+
+## v0.5.0 (2026-12-02)
+
+- Experimental local machine learning: Linear Regression, Random Forest, Gradient Boosting and Isolation Forest, trained daily on one CPU thread with chronological validation.
+
+## v0.4.1
+
+- Documentation edition: offline help page in the app. No changes to the database or analytics.
+
+## v0.4.0
+
+- Optional energy observations: solar, house load, battery, grid import, electricity price and PS-LITE context.
+- Swedish rule-based assistant and personal 24-hour report.
+
+## v0.3.0
+
+- Digital twin of the XT10 with extra telemetry and TOP-UP status.
+- Preliminary heating curve assessment based on the verified curve setting.
+
+## v0.2.0
+
+- Database schema 1 with observations, events and a collection-quality log. Migration with a backup.
+- Historical charts and statistics for operating cycles and the compressor.
+
+## v0.1.3: Dashboard Edition (2026-11-30)
+
+- Graphical dashboard with operating status and diagnostic panels.
 
 ## v0.1.2
-- Added bus-progress verification using gateway frame diagnostics.
-- Allowed unchanged HA values when communication is verified, while retaining age diagnostics.
-- Initial successful data collection observed.
+
+- Bus-progress verification using gateway frame diagnostics.
 
 ## v0.1.1
-- Added raw state, timestamp and rejection diagnostics.
-- Identified stale-report filtering as a collection blocker.
+
+- Raw state, timestamp and rejection diagnostics.
 
 ## v0.1.0
-- Initial local HAOS app preview with SQLite history and entity discovery.
 
-These are development milestones, not downloadable releases in this repository yet.
+- First local HAOS app preview with SQLite history and entity discovery.

@@ -1,6 +1,6 @@
 ![Thermia AI PRO banner](assets/banner.svg)
 
-![Version](https://img.shields.io/badge/version-v0.6.0-blue) ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-OS-18BCF2) ![Local](https://img.shields.io/badge/analytics-local-green) ![Status](https://img.shields.io/badge/status-development%20preview-orange)
+![Version](https://img.shields.io/badge/version-v0.6.2-blue) ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-OS-18BCF2) ![Local](https://img.shields.io/badge/analytics-local-green) ![Status](https://img.shields.io/badge/status-development%20preview-orange)
 
 # Thermia AI Intelligence PRO
 
@@ -8,14 +8,14 @@ Local analytics and machine learning for the Thermia iTec XT10 heat pump in Home
 
 Thermia AI PRO learns how **your** heat pump and **your** house behave from their own measurements. It explains what it finds and gives advice. It never controls the heat pump.
 
-**Development preview: v0.6.0 (2026-12-03)**. The app has been rewritten from scratch.
+**Development preview: v0.6.2 (2026-12-03)**. The app was rewritten from scratch in v0.6.0 and has been running on the development installation since 3 December 2026. Its models are now learning from real data.
 
 ## What it does
 
-| Area | v0.6.0 |
+| Area | v0.6.2 |
 | --- | --- |
 | Data collection | Every 60 s. Heat-pump values are stored only while the bus is verified (Bus OK, increasing frame counter, fresh frame). Electricity meter, price and humidity are stored even when it is not. |
-| Energy | kWh per hour and day, split into space heating and hot water. Cost uses the price that applied at the time. |
+| Energy | kWh per hour and day, split into space heating and hot water. Cost uses the price that applied at the time. Energy used while the app is not collecting (restarts, up to 2 h) is still counted from the meter. |
 | Energy signature | Daily kWh against outdoor temperature: what each degree colder costs. Flags days that deviate. |
 | Hourly consumption model | Gradient Boosting predicts hourly kWh. Used for "today vs expected". Validated against a simple rule of thumb. |
 | House model | Grey-box thermal model: time constant, how fast the house cools down without heat, kWh needed to store +1 °C. |

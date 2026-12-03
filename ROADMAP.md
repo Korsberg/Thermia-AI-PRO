@@ -14,10 +14,12 @@
 
 ## Now
 
-- [ ] Field validation on the development installation through the winter
+- [ ] Field validation on the development installation through the winter (running since 2026-12-03)
 - [ ] Compare the house model and price advice with real tests made through the gateway's write controls
 
 ## Next
+
+- [ ] Show the dashboard immediately at start-up and refresh it once the bus is verified
 
 - [ ] Notifications for warnings (through the optional HA sensors)
 - [ ] Use the weather forecast for tomorrow's consumption and cost

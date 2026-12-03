@@ -2,6 +2,20 @@
 
 These are development milestones. No downloadable releases are published in this repository yet.
 
+## v0.6.2 (2026-12-03)
+
+- Energy used during a collection gap (an app or Home Assistant restart, up to 2 h) is now counted in the daily totals and cost. It is spread evenly over the gap and does not count as coverage, so the models still skip those hours.
+- The 24-hour coverage is calculated over exactly the last 24 hours. It previously showed about 96 % in the middle of an hour.
+- The dashboard shows "no contact with Home Assistant" while HA is unreachable, instead of keeping the last green status.
+- The house model tries both 3- and 6-hour windows and keeps the one that validates best. If the room sensor is too coarse, it refuses to answer rather than producing a wrong value.
+
+## v0.6.1 (2026-12-03)
+
+- The bus warning only appears while the bus is actually unverified. The first analysis waits for bus verification.
+- Price advice always shows the cheapest and most expensive hours and the price difference. Until the house model is ready, it says that preheating advice is pending.
+- The gateway anomaly model no longer flags the hour in progress.
+- Swedish status texts in the sensor table, decimal commas in charts, and a removed runtime warning.
+
 ## v0.6.0 (2026-12-03)
 
 The app was rewritten from scratch.

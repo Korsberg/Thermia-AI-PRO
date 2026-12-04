@@ -1,6 +1,6 @@
 # AI and machine learning in Thermia AI PRO
 
-This page describes what v0.6.0 implements. Everything runs locally on the Home Assistant host. No cloud service and no language model are used.
+This page describes what v0.6.4 implements. Everything runs locally on the Home Assistant host. No cloud service and no language model are used.
 
 ## Pipeline
 
@@ -41,6 +41,27 @@ Hourly means are centred mid-hour, so the window is weighted 0.5, 1, 1, 0.5. In 
 ### Validation
 
 The hourly model and the house model are fitted on the oldest 80 % of the data and evaluated on the newest 20 %. Their error is compared with a simple baseline: the mean kWh per 2 °C outdoor band for the hourly model, and the mean temperature change for the house model. Only after that are they refitted on all the data.
+
+## Radiator model and local curve adjustments
+
+The model uses hours with at least 20 minutes of space heating in which the room temperature is stable (within 0.2 °C from the hour before to the hour after). In those hours the radiators give off what the house loses:
+
+duty · (T_mean − T_room)^1.3 = c · (T_room − T_out) − g
+
+- `duty` is the share of the hour in space-heating mode.
+- `T_mean` is the mean of supply and return.
+- `c` is the ratio of the house's heat loss to the radiator constant.
+- `g` is free heat, such as sun and people.
+
+The supply–return difference is modelled as proportional to the radiator output.
+
+Solving for duty = 1 gives the supply temperature needed to hold the room sensor's setpoint at each outdoor temperature. At +5, 0 and −5 °C this is compared with the median supply the pump delivered in stable hours, which needs at least 6 hours within ±2.5 °C of that point. The difference is the suggested change to CURVE +5, 0 or −5, rounded and limited to ±5 °C, and only shown when it is at least 1.5 °C. CURVE and the setpoint are not changed. Rows outside the observed outdoor range are labelled as calculated. In the development test with a simulated house, the model reproduced the known supply need at 0 °C to within 1 °C.
+
+## Usage vs price, hot water and room temperature
+
+- **Usage vs price**: each hour's heating and hot-water kWh is valued at the price that applied. It is compared with the day's average price and with the most expensive quarter of that day's hours.
+- **Hot-water start/stop**: the tank temperature just before each full charge and the highest value during it, on whichever tank sensor (top or middle) changes most.
+- **Room temperature and cost**: the energy signature's kWh per degree applies equally to a change indoors. It is checked against the house model as a/b · 24 h and valued at the average price paid for heating.
 
 ## Price advice
 

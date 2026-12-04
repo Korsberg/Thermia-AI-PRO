@@ -2,6 +2,18 @@
 
 These are development milestones. No downloadable releases are published in this repository yet.
 
+## v0.6.4 (2026-12-04)
+
+- Radiator model (House tab). It is fitted to stable hours of space heating and calculates the supply temperature this house needs to hold the room sensor's setpoint from −20 to +10 °C outdoors, then compares it with what the pump delivered. CURVE and the setpoint stay fixed. The model suggests changes to the local adjustments CURVE +5, 0 and −5 (at most ±5 °C), and only when the difference is at least 1.5 °C. Below −5 °C only CURVE and MAX apply, so the need there is shown as information.
+
+## v0.6.3 (2026-12-04)
+
+- Usage vs price (Electricity price tab), for heating and hot water separately: kWh, cost, average price paid against the day's average, and the share bought in each day's most expensive quarter of hours. For hot water it also shows what the same charges would have cost in each day's cheapest two-hour block, and the usual start hours.
+- Hot-water start/stop (Hot water tab): measured start and stop temperature on whichever tank sensor moves most, plus hysteresis, kWh per degree, cooling between charges and TOP-UP share. Suggestions appear after six full charges. If the sensor barely moves, the app says the suggestions are uncertain.
+- Room temperature and cost (House tab): what ±1–2 °C indoors costs per day and per month for this house.
+- New assistant questions about room temperature, hysteresis and usage against price.
+- The dashboard is shown immediately at start-up.
+
 ## v0.6.2 (2026-12-03)
 
 - Energy used during a collection gap (an app or Home Assistant restart, up to 2 h) is now counted in the daily totals and cost. It is spread evenly over the gap and does not count as coverage, so the models still skip those hours.

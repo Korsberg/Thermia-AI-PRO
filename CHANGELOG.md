@@ -2,6 +2,10 @@
 
 These are development milestones. No downloadable releases are published in this repository yet.
 
+## v0.6.7 (2026-12-04)
+
+- The TOP-UP flag reads 0.0 or 1.1. It now counts as active above 0.5. Before, it only counted as active at exactly 1, so it was always read as off.
+
 ## v0.6.6 (2026-12-04)
 
 - TOP-UP and the immersion heater are kept apart. TOP-UP, which has its own flag, is the hot-water function for extra charges and is used to recognise them. The immersion heater is read from the gateway's own flags (heater 1–3) and runtime counters (auxiliary 1–2).

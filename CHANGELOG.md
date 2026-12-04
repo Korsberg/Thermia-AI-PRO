@@ -2,6 +2,14 @@
 
 These are development milestones. No downloadable releases are published in this repository yet.
 
+## v0.6.5 (2026-12-04)
+
+- Hot water: extra charges (manual TOP-UP, legionella) are reported separately with their energy. They do not affect start/stop or the suggestions. A charge counts as extra if it ends at least 4 °C above the normal stop level, which is learned from the latest charges and therefore follows a changed max setting, or if the immersion heater runs most of the time.
+- Hot water: start and stop are taken from the latest eight normal charges, so a changed setting shows within a couple of days. Charges per day are divided by the history actually available.
+- Radiator model: the delivered supply is taken only from hours with at least 48 minutes of space heating, so it is comparable with the model's continuous operation. Points where the pump cycles get no suggestion. Suggestions are at most ±2 °C per step.
+- Electricity price: all known prices are used, including tomorrow's once published. Preheating looks within 12 h, and hot water within 24 h, before the most expensive block.
+- The temperature chart axis shows two decimals when the range is small.
+
 ## v0.6.4 (2026-12-04)
 
 - Radiator model (House tab). It is fitted to stable hours of space heating and calculates the supply temperature this house needs to hold the room sensor's setpoint from −20 to +10 °C outdoors, then compares it with what the pump delivered. CURVE and the setpoint stay fixed. The model suggests changes to the local adjustments CURVE +5, 0 and −5 (at most ±5 °C), and only when the difference is at least 1.5 °C. Below −5 °C only CURVE and MAX apply, so the need there is shown as information.

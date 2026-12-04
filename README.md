@@ -1,6 +1,6 @@
 ![Thermia AI PRO banner](assets/banner.svg)
 
-![Version](https://img.shields.io/badge/version-v0.6.4-blue) ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-OS-18BCF2) ![Local](https://img.shields.io/badge/analytics-local-green) ![Status](https://img.shields.io/badge/status-development%20preview-orange)
+![Version](https://img.shields.io/badge/version-v0.6.5-blue) ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-OS-18BCF2) ![Local](https://img.shields.io/badge/analytics-local-green) ![Status](https://img.shields.io/badge/status-development%20preview-orange)
 
 # Thermia AI Intelligence PRO
 
@@ -8,11 +8,11 @@ Local analytics and machine learning for the Thermia iTec XT10 heat pump in Home
 
 Thermia AI PRO learns how **your** heat pump and **your** house behave from their own measurements. It explains what it finds and gives advice. It never controls the heat pump.
 
-**Development preview: v0.6.4 (2026-12-04)**. The app was rewritten from scratch in v0.6.0 and has been running on the development installation since 3 December 2026. Its models are now learning from real data.
+**Development preview: v0.6.5 (2026-12-04)**. The app was rewritten from scratch in v0.6.0 and has been running on the development installation since 3 December 2026. Its models are now learning from real data.
 
 ## What it does
 
-| Area | v0.6.4 |
+| Area | v0.6.5 |
 | --- | --- |
 | Data collection | Every 60 s. Heat-pump values are stored only while the bus is verified (Bus OK, increasing frame counter, fresh frame). Electricity meter, price and humidity are stored even when it is not. |
 | Energy | kWh per hour and day, split into space heating and hot water. Cost uses the price that applied at the time. Energy used while the app is not collecting (restarts, up to 2 h) is still counted from the meter. |
@@ -20,11 +20,11 @@ Thermia AI PRO learns how **your** heat pump and **your** house behave from thei
 | Hourly consumption model | Gradient Boosting predicts hourly kWh. Used for "today vs expected". Validated against a simple rule of thumb. |
 | House model | Grey-box thermal model: time constant, how fast the house cools down without heat, kWh needed to store +1 °C. |
 | Heating curve analysis | Shows whether the room drifts from its setpoint as it gets colder, i.e. whether the curve is too flat or too steep. |
-| Radiator model | A physics-based model of the radiators and the house, fitted to stable hours of space heating. It calculates the supply temperature needed to hold the room sensor's setpoint from −20 to +10 °C outdoors and compares it with what the pump delivered. CURVE and the setpoint stay fixed; it suggests the local adjustments CURVE +5, 0 and −5 (±5 °C). |
+| Radiator model | A physics-based model of the radiators and the house, fitted to stable hours of space heating. It calculates the supply temperature needed to hold the room sensor's setpoint from −20 to +10 °C outdoors and compares it with what the pump delivered in hours of near-continuous heating. CURVE and the setpoint stay fixed; it suggests the local adjustments CURVE +5, 0 and −5, at most ±2 °C per step. |
 | Room temperature and cost | What ±1–2 °C indoors costs for this house per day and per month, from the energy signature and checked against the house model. |
 | Usage vs price | For heating and hot water separately: average price paid against the day's average, and the share bought in each day's most expensive quarter of hours. For hot water it also shows what the same charges would have cost in the cheapest hours. |
-| Hot-water start/stop | Measured start and stop temperature, hysteresis, kWh per degree, cooling between charges and TOP-UP share, with suggested changes after six full charges. |
-| Electricity price advice | Uses 15-minute prices including fees. Shows whether preheating before the most expensive hours pays off, with heat losses included, and when hot water is cheapest to heat. |
+| Hot-water start/stop | Measured start and stop temperature from the latest normal charges, hysteresis, kWh per degree, cooling between charges and TOP-UP share, with suggested changes after six full charges. Extra charges (manual TOP-UP, legionella) are recognised against the learned normal stop level, so they follow a changed max setting, and are reported separately with their energy. |
+| Electricity price advice | Uses all known 15-minute prices including fees: the rest of today, and tomorrow once it is published at about 13:00. Shows whether preheating (within 12 h) before the most expensive hours pays off, with heat losses included, and the cheapest time to heat hot water within 24 h before it. |
 | Defrost | Learns a normal defrost rate per outdoor-temperature band and flags unusual days. |
 | Compressor | Starts, runtime and short cycles. |
 | Gateway health | Bus coverage, dropped frames, heap and frame age, plus an Isolation Forest anomaly model. |

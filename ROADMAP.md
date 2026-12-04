@@ -1,6 +1,6 @@
 # Roadmap
 
-## Done (v0.6.0)
+## Done (v0.6.0–v0.6.4)
 
 - [x] Local HAOS app with persistent history and bus verification
 - [x] Energy per hour and day, split into heating and hot water, with cost
@@ -11,15 +11,16 @@
 - [x] Gateway health with anomaly detection
 - [x] Swedish assistant and AI report
 - [x] Optional Home Assistant sensors
+- [x] Radiator model with suggested local curve adjustments (v0.6.4)
+- [x] Usage vs price, hot-water start/stop and room temperature cost (v0.6.3)
 
 ## Now
 
 - [ ] Field validation on the development installation through the winter (running since 2026-12-03)
-- [ ] Compare the house model and price advice with real tests made through the gateway's write controls
+- [ ] Compare the house model, price advice and curve suggestions with real tests made through the gateway's write controls
 
 ## Next
 
-- [ ] Show the dashboard immediately at start-up and refresh it once the bus is verified
 
 - [ ] Notifications for warnings (through the optional HA sensors)
 - [ ] Use the weather forecast for tomorrow's consumption and cost

@@ -1,6 +1,6 @@
 ![Thermia AI PRO banner](assets/banner.svg)
 
-![Version](https://img.shields.io/badge/version-v0.6.2-blue) ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-OS-18BCF2) ![Local](https://img.shields.io/badge/analytics-local-green) ![Status](https://img.shields.io/badge/status-development%20preview-orange)
+![Version](https://img.shields.io/badge/version-v0.6.4-blue) ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-OS-18BCF2) ![Local](https://img.shields.io/badge/analytics-local-green) ![Status](https://img.shields.io/badge/status-development%20preview-orange)
 
 # Thermia AI Intelligence PRO
 
@@ -8,11 +8,11 @@ Local analytics and machine learning for the Thermia iTec XT10 heat pump in Home
 
 Thermia AI PRO learns how **your** heat pump and **your** house behave from their own measurements. It explains what it finds and gives advice. It never controls the heat pump.
 
-**Development preview: v0.6.2 (2026-12-03)**. The app was rewritten from scratch in v0.6.0 and has been running on the development installation since 3 December 2026. Its models are now learning from real data.
+**Development preview: v0.6.4 (2026-12-04)**. The app was rewritten from scratch in v0.6.0 and has been running on the development installation since 3 December 2026. Its models are now learning from real data.
 
 ## What it does
 
-| Area | v0.6.2 |
+| Area | v0.6.4 |
 | --- | --- |
 | Data collection | Every 60 s. Heat-pump values are stored only while the bus is verified (Bus OK, increasing frame counter, fresh frame). Electricity meter, price and humidity are stored even when it is not. |
 | Energy | kWh per hour and day, split into space heating and hot water. Cost uses the price that applied at the time. Energy used while the app is not collecting (restarts, up to 2 h) is still counted from the meter. |
@@ -20,6 +20,10 @@ Thermia AI PRO learns how **your** heat pump and **your** house behave from thei
 | Hourly consumption model | Gradient Boosting predicts hourly kWh. Used for "today vs expected". Validated against a simple rule of thumb. |
 | House model | Grey-box thermal model: time constant, how fast the house cools down without heat, kWh needed to store +1 °C. |
 | Heating curve analysis | Shows whether the room drifts from its setpoint as it gets colder, i.e. whether the curve is too flat or too steep. |
+| Radiator model | A physics-based model of the radiators and the house, fitted to stable hours of space heating. It calculates the supply temperature needed to hold the room sensor's setpoint from −20 to +10 °C outdoors and compares it with what the pump delivered. CURVE and the setpoint stay fixed; it suggests the local adjustments CURVE +5, 0 and −5 (±5 °C). |
+| Room temperature and cost | What ±1–2 °C indoors costs for this house per day and per month, from the energy signature and checked against the house model. |
+| Usage vs price | For heating and hot water separately: average price paid against the day's average, and the share bought in each day's most expensive quarter of hours. For hot water it also shows what the same charges would have cost in the cheapest hours. |
+| Hot-water start/stop | Measured start and stop temperature, hysteresis, kWh per degree, cooling between charges and TOP-UP share, with suggested changes after six full charges. |
 | Electricity price advice | Uses 15-minute prices including fees. Shows whether preheating before the most expensive hours pays off, with heat losses included, and when hot water is cheapest to heat. |
 | Defrost | Learns a normal defrost rate per outdoor-temperature band and flags unusual days. |
 | Compressor | Starts, runtime and short cycles. |
@@ -34,31 +38,31 @@ All models run locally on the HAOS host using one CPU thread and are retrained e
 
 The app opens as a panel in Home Assistant through ingress. The user interface is in Swedish.
 
-> The screenshots below were rendered with **simulated test data** (25 days of a synthetic house and heat pump) during development of v0.6.0. They show the layout, not measurements from a real installation.
+> The screenshots below were rendered with **simulated test data** (25 days of a synthetic house and heat pump) during development of v0.6.4. They show the layout, not measurements from a real installation.
 
 **Overview:** findings and advice, the XT10 digital twin and the last 48 hours.
 
-![Overview](assets/screenshots/v0.6.0-overview.png)
+![Overview](assets/screenshots/v0.6.4-overview.png)
 
 **Energy:** daily consumption split into heating and hot water, daily cost, the energy signature and the hourly model.
 
-![Energy](assets/screenshots/v0.6.0-energy.png)
+![Energy](assets/screenshots/v0.6.4-energy.png)
 
-**House:** thermal model, heating curve analysis and room temperature against setpoint.
+**House:** house model, heating curve analysis, the radiator model with suggested local curve adjustments, the cost of room temperature, and room temperature against the setpoint.
 
-![House](assets/screenshots/v0.6.0-house.png)
+![House](assets/screenshots/v0.6.4-house.png)
 
-**Electricity price:** the coming 24 hours with the cheapest and most expensive hours, and advice.
+**Electricity price:** the coming 24 hours with the cheapest and most expensive hours, advice, and how heating and hot water line up with the price.
 
-![Electricity price](assets/screenshots/v0.6.0-electricity-price.png)
+![Electricity price](assets/screenshots/v0.6.4-electricity-price.png)
 
-**Hot water and operation:** hot-water cycles, kWh per cycle, start hours, defrost baseline and compressor statistics.
+**Hot water and operation:** hot-water cycles and start/stop temperatures, kWh per cycle, start hours, defrost baseline and compressor statistics.
 
-![Hot water and operation](assets/screenshots/v0.6.0-hot-water-and-operation.png)
+![Hot water and operation](assets/screenshots/v0.6.4-hot-water-and-operation.png)
 
 **Learning:** what the models have learned so far.
 
-![Learning](assets/screenshots/v0.6.0-learning.png)
+![Learning](assets/screenshots/v0.6.4-learning.png)
 
 ## Architecture
 
@@ -76,7 +80,7 @@ The app is built from these modules:
 | --- | --- |
 | `collector` | Entity discovery, validation and bus verification |
 | `store` | SQLite schema 2, migration with automatic backup, retention |
-| `analytics` | Hourly and daily aggregation, cycles, energy signature, house model, curve, defrost, price advice |
+| `analytics` | Hourly and daily aggregation, cycles, energy signature, house model, curve and radiator model, defrost, hot-water start/stop, usage vs price, price advice |
 | `models` | scikit-learn models (Gradient Boosting, Isolation Forest), periodic training |
 | `insights` | Combines all results into findings and learning progress |
 | `assistant` | Swedish question answering and the AI report |

@@ -2,9 +2,15 @@
 
 These are development milestones. No downloadable releases are published in this repository yet.
 
+## v0.6.6 (2026-12-04)
+
+- TOP-UP and the immersion heater are kept apart. TOP-UP, which has its own flag, is the hot-water function for extra charges and is used to recognise them. The immersion heater is read from the gateway's own flags (heater 1–3) and runtime counters (auxiliary 1–2).
+- The Hot water tab shows the immersion heater's minutes over the last 14 days and its total runtime. A finding appears if it ran during the last day, as a warning from 30 minutes.
+- The suggestion to lower the max temperature is based on measured immersion-heater operation during normal charges, not on the TOP-UP flag.
+
 ## v0.6.5 (2026-12-04)
 
-- Hot water: extra charges (manual TOP-UP, legionella) are reported separately with their energy. They do not affect start/stop or the suggestions. A charge counts as extra if it ends at least 4 °C above the normal stop level, which is learned from the latest charges and therefore follows a changed max setting, or if the immersion heater runs most of the time.
+- Hot water: extra charges (TOP-UP, legionella) are reported separately with their energy. They do not affect start/stop or the suggestions. A charge counts as extra if it ends at least 4 °C above the normal stop level, which is learned from the latest charges and therefore follows a changed max setting, or if the TOP-UP flag is on for most of the charge.
 - Hot water: start and stop are taken from the latest eight normal charges, so a changed setting shows within a couple of days. Charges per day are divided by the history actually available.
 - Radiator model: the delivered supply is taken only from hours with at least 48 minutes of space heating, so it is comparable with the model's continuous operation. Points where the pump cycles get no suggestion. Suggestions are at most ±2 °C per step.
 - Electricity price: all known prices are used, including tomorrow's once published. Preheating looks within 12 h, and hot water within 24 h, before the most expensive block.

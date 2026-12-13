@@ -1,6 +1,6 @@
 # Roadmap
 
-## Done (v0.6.0–v0.6.4)
+## Done (v0.6.0–v0.7.0)
 
 - [x] Local HAOS app with persistent history and bus verification
 - [x] Energy per hour and day, split into heating and hot water, with cost
@@ -13,17 +13,24 @@
 - [x] Optional Home Assistant sensors
 - [x] Radiator model with suggested local curve adjustments (v0.6.4)
 - [x] Usage vs price, hot-water start/stop and room temperature cost (v0.6.3)
+- [x] Hot-water extra charges, TOP-UP and immersion heater kept apart (v0.6.5–v0.6.7)
+- [x] Circulation-pump candidates, logged curve changes and model status that separates data from approval (v0.6.8–v0.6.9)
+- [x] Defrost counter and the three immersion-heater candidates with observed periods (v0.7.0)
 
 ## Now
 
 - [ ] Field validation on the development installation through the winter (running since 2026-12-03)
 - [ ] Compare the house model, price advice and curve suggestions with real tests made through the gateway's write controls
+- [ ] Weekday setback test from 2026-12-14: the heat pump's own calendar lowers the room setpoint from 21 to 19 °C on weekdays 06:30–11:00. Weekends stay at 21 °C and serve as the comparison. Goal: an approved house model and a measured answer to whether shifting heat away from expensive hours pays off for this house
 
 ## Next
 
-
+- [ ] Advisory preheating plan published as `sensor.thermia_ai_*` (when and by how much, with the expected saving), once the house model is approved. The app itself stays read-only; any write is done by a separate Home Assistant automation that the user enables, with hard limits
+- [ ] Read the heat pump's calendar periods (including the weekday and evening periods set on the panel) and avoid overlaps in any suggestion
+- [ ] Compare the room unit's own 0x0A temperature and displayed setpoint with the regular room temperature
 - [ ] Notifications for warnings (through the optional HA sensors)
 - [ ] Use the weather forecast for tomorrow's consumption and cost
+- [ ] COP and delivered heat, only if a measured water flow becomes available
 - [ ] Measure the effect of each tested piece of advice: before and after, with weather taken into account
 - [ ] Generic setup for other installations (entity mapping without development defaults)
 - [ ] Reviewed HAOS app repository and versioned releases

@@ -1,6 +1,6 @@
 # AI and machine learning in Thermia AI PRO
 
-This page describes what v0.6.4 implements. Everything runs locally on the Home Assistant host. No cloud service and no language model are used.
+This page describes what v0.7.0 implements. Everything runs locally on the Home Assistant host. No cloud service and no language model are used.
 
 ## Pipeline
 
@@ -37,6 +37,10 @@ On three-hour windows, the model fits
 - `c` absorbs constant gains.
 
 Hourly means are centred mid-hour, so the window is weighted 0.5, 1, 1, 0.5. In the development test with a simulated house (true time constant 60 h), the model estimated 63 h.
+
+### Model status
+
+Each model reports two separate things: whether it has enough data, and whether its result is approved. A model with enough data is still rejected if its parameters are implausible, for example a negative or unrealistically long time constant. The house model is the most sensitive: when the heat pump holds the room temperature very steady, there is little signal to separate the time constant from noise. Periods with a controlled change of the setpoint, such as a scheduled setback, give the model the signal it needs.
 
 ### Validation
 

@@ -2,6 +2,26 @@
 
 These are development milestones. No downloadable releases are published in this repository yet.
 
+## v0.7.0 (2026-12-10)
+
+- Defrost counter: shows a candidate value that appears to be compressor runtime since the last defrost, with a chart. History starts at the upgrade.
+- Immersion heater: the three suspected heater-step flags are shown one by one, with observed active periods and unknown boundaries where collection was interrupted.
+- When a heater flag is missing, the combined signal is no longer treated as safely off. Earlier findings and advice based on the flag are marked as uncertain.
+- The existing pump chart and database schema are kept. No calendar writing and no COP calculation were added.
+
+## v0.6.9 (2026-12-08)
+
+- Model status separates *data available* from *model approved*. A model that has enough data but implausible parameters is no longer shown as almost ready.
+- Hours flagged by the gateway anomaly model show the underlying values without claiming a cause.
+- The digital twin shows the firmware status for held (frozen) radiator-water values.
+- The candidate values for the circulation pumps are stored in the observation history and shown as hourly means over the last seven days.
+- Observed changes to CURVE and the three local curve points are logged as events. Changes made while collection was down can be missed. Nothing is controlled.
+
+## v0.6.8 (2026-12-08)
+
+- The digital twin shows the two local candidate values for the circulation pumps. Empty, invalid and unavailable values are shown as a dash.
+- No database changes and no separate storage of pump values in this version. The register mappings are not verified, and the percentages are not measured flow.
+
 ## v0.6.7 (2026-12-04)
 
 - The TOP-UP flag reads 0.0 or 1.1. It now counts as active above 0.5. Before, it only counted as active at exactly 1, so it was always read as off.

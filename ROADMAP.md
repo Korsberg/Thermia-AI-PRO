@@ -1,6 +1,6 @@
 # Roadmap
 
-## Done (v0.6.0–v0.7.4)
+## Done (v0.6.0–v0.8.0)
 
 - [x] Local HAOS app with persistent history and bus verification
 - [x] Energy per hour and day, split into heating and hot water, with cost
@@ -17,6 +17,8 @@
 - [x] Circulation-pump candidates, logged curve changes and model status that separates data from approval (v0.6.8–v0.6.9)
 - [x] Defrost counter and the three immersion-heater candidates with observed periods (v0.7.0)
 - [x] House model measured on free cooling, approval requires skill; setback analysis for calendar 4 with counterfactual Gradient Boosting and uncertainty; setback-active flag and setback temperature stored (v0.7.1–v0.7.4)
+- [x] Digital twin with gateway firmware V74 values, confirmed vs unknown states (v0.7.5–v0.7.8)
+- [x] Electricity forecast for the heat pump from the weather forecast, logged and compared with the outcome (v0.8.0)
 
 ## Now
 

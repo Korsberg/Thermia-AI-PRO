@@ -1,6 +1,6 @@
 # AI and machine learning in Thermia AI PRO
 
-This page describes what v0.7.4 implements. Everything runs locally on the Home Assistant host. No cloud service and no language model are used.
+This page describes what v0.8.0 implements. Everything runs locally on the Home Assistant host. No cloud service and no language model are used.
 
 ## Pipeline
 
@@ -22,6 +22,7 @@ Heat-pump values are stored only while communication is verified: Bus OK must be
 | Energy signature | Robust linear regression on daily values | kWh per day against outdoor temperature; flags deviating days | 7 full days, 3 °C spread |
 | Hourly consumption | Gradient Boosting (scikit-learn) | kWh per hour from outdoor temperature, the 6-hour outdoor average, time of day and setpoint | 168 complete hours |
 | House model | Free-cooling regression + energy signature | Time constant (with range), cooling rate, kWh per stored °C | 30 hours without space heating |
+| Forecast | Hourly Gradient Boosting on the weather forecast | Expected kWh per hour for 36 h, tomorrow and tomorrow evening, with uncertainty | Trained hourly model and an hourly weather forecast |
 | Setback analysis | Counterfactual Gradient Boosting | Net kWh and SEK per calendar-4 setback, with uncertainty | 120 hours without setback |
 | Heating curve | Regression of daily room deviation against outdoor temperature | Whether the curve is too flat or too steep, or offset | 10 days, 5 °C spread |
 | Defrost baseline | Rates per outdoor-temperature band | Normal defrosts per day; flags at least double the normal rate | 12 h per band |
@@ -40,6 +41,16 @@ The heat pump's room factor makes the heat follow the room sensor. In normal hou
 3. **Old regression as fallback.** ΔT_room = a · Σ(T_out − T_room) · Δt + b · E_heat + c on 3- and 6-hour windows is used only if it is at least 15 % better than the mean on held-out data and gives a plausible time constant.
 
 In a simulated house with a true time constant of 100 h, free cooling gave 104 h (range 88–126 h). If space heating never stops completely (a mild setback, as on the development installation), the house model stays unapproved and preheating advice is not shown.
+
+### Forecast
+
+The hourly energy model (Gradient Boosting on outdoor temperature, the previous 6-hour outdoor mean, time of day and setpoint) is also used forward in time. Every 30 minutes the app asks the weather entity for its hourly forecast with `weather.get_forecasts`; the call only reads. For the next 36 hours the forecast temperature replaces the measured one, and the 6-hour mean is built from measured hours first and forecast hours after.
+
+- **Output:** kWh per hour, summed for the rest of today, tomorrow and tomorrow evening 16–22 (the window when the home battery covers the house), with cost from the hourly prices.
+- **Uncertainty:** the model's error on whole 24-hour blocks of held-out data (RMSE), shown as ±2 · RMSE for a day.
+- **Range check:** hours with a forecast temperature more than 1 °C outside the range seen in training are marked.
+- **Follow-up:** the latest forecast for each day made before the day starts is logged and compared with the measured consumption (scaled to 24 h), giving mean error and bias over the last 14 days.
+- **Limits:** hot water and setbacks are included only as the average pattern in the training data. Weather-forecast errors are not included in the ±.
 
 ### Setback analysis
 

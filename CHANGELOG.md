@@ -2,6 +2,16 @@
 
 These are development milestones. No downloadable releases are published in this repository yet.
 
+## v0.8.0 (2026-12-17)
+
+- **New: electricity forecast for the heat pump** (Energy tab). The hourly outdoor-temperature forecast from the weather entity (`weather.get_forecasts`, read-only, every 30 minutes) is run through the trained hourly Gradient Boosting model.
+  - Rest of today, tomorrow (with ± for a whole day, from days the model was not trained on) and tomorrow evening 16–22, with cost when prices are available.
+  - Hours with outdoor temperatures outside what the model has seen are marked as less certain.
+  - Each day's forecast is logged in `/data/forecast_log.json` (at most 30 days) and compared with the outcome: mean error and whether the forecast tends to be high or low.
+  - New finding "Forecast tomorrow", the assistant answers "What is the forecast for tomorrow?", and a new optional sensor `sensor.thermia_ai_prognos_imorgon` (attributes: evening 16–22, cost, uncertainty, hourly values).
+- The database is unchanged (schema 2).
+- Digital twin: shorter ΔT label at the condenser.
+
 ## v0.7.8 (2026-12-17)
 
 - Digital twin: when the compressor frequency is missing, ΔT is marked "compressor unknown" instead of "idle". Before, a missing frequency was read as a stopped compressor.

@@ -2,6 +2,30 @@
 
 These are development milestones. No downloadable releases are published in this repository yet.
 
+## v0.7.8 (2026-12-17)
+
+- Digital twin: when the compressor frequency is missing, ΔT is marked "compressor unknown" instead of "idle". Before, a missing frequency was read as a stopped compressor.
+
+## v0.7.7 (2026-12-17)
+
+- The digital twin separates confirmed from unknown:
+  - Mode lamps have three states: filled = active, dark = off, dashed with ? = unknown (missing signal or bus not verified).
+  - ΔT across the radiators is shown as unknown without a verified bus or a value, as frozen when the firmware marks the radiator values as frozen, with ? when their validity is unknown, and marked "(idle)" when the compressor is still. ΔT across the condenser is marked "(idle, no flow)" when the compressor is still.
+  - Setback and alarm without a verified bus are shown as last received with a question mark, not as confirmed inactive or no alarm. If the signal is missing they are shown as unknown.
+  - The hot-water valve direction is shown as unknown when the signal is missing or the bus is not verified.
+- Clarified under the twin: refrigerant circuit, valves, lamps, setback and alarm are display only and not stored; the pump candidates, curve points, heater flags and the setback flag have history in AI PRO.
+- Database, bus verification and read-only behaviour are unchanged.
+
+## v0.7.6 (2026-12-17)
+
+- Digital twin aligned with the Pulse V2 card: heating-circuit buffer tank (tank 07D0), weighted hot-water temperature (candidate), hot-water mode, ΔT across the radiators and the condenser, immersion-heater steps 1–3 shown separately (candidates), and mode lamps for compressor, heating, hot water, TOP-UP and defrost.
+
+## v0.7.5 (2026-12-17)
+
+- The digital twin shows more values from gateway firmware V74 (display only, not stored): outdoor-unit ambient sensor, current, running/idle, the outdoor unit's target (candidate), hot gas (discharge pipe), high pressure, refrigerant 1 and 2, expansion valve, compressor temperature and starts today. The four-way valve (candidate) is shown when active.
+- The hot-water valve shows whether the condenser water goes to the tank or to the radiators, and the active side is highlighted.
+- House side: calendar 4 setback (active and setback temperature), immersion heater (candidate), supply setpoint (candidate), degree minutes, flow switch (candidate) and the active alarm.
+
 ## v0.7.4 (2026-12-17)
 
 - `sensor.thermia_ai_sankning_netto` shows a number only when the setback result is reliable: at least 5 setbacks, no suspected model bias, and clearly different from zero. Otherwise it is unknown, and the preliminary figure is in the attribute `preliminart_kwh`.

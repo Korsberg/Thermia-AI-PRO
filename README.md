@@ -1,6 +1,6 @@
 ![Thermia AI PRO banner](assets/banner.svg)
 
-![Version](https://img.shields.io/badge/version-v0.7.0-blue) ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-OS-18BCF2) ![Local](https://img.shields.io/badge/analytics-local-green) ![Status](https://img.shields.io/badge/status-development%20preview-orange)
+![Version](https://img.shields.io/badge/version-v0.7.4-blue) ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-OS-18BCF2) ![Local](https://img.shields.io/badge/analytics-local-green) ![Status](https://img.shields.io/badge/status-development%20preview-orange)
 
 # Thermia AI Intelligence PRO
 
@@ -8,33 +8,34 @@ Local analytics and machine learning for the Thermia iTec XT10 heat pump in Home
 
 Thermia AI PRO learns how **your** heat pump and **your** house behave from their own measurements. It explains what it finds and gives advice. It never controls the heat pump.
 
-**Development preview: v0.7.0 (2026-12-10)**. The app was rewritten from scratch in v0.6.0 and has been running on the development installation since 3 December 2026. Its models are now learning from real data, and the energy models have reached their minimum requirements on real measurements.
+**Development preview: v0.7.4 (2026-12-17)**. The app was rewritten from scratch in v0.6.0 and has been running on the development installation since 3 December 2026. Its models are now learning from real data, and the energy models have reached their minimum requirements on real measurements.
 
 ## What it does
 
-| Area | v0.7.0 |
+| Area | v0.7.4 |
 | --- | --- |
 | Data collection | Every 60 s. Heat-pump values are stored only while the bus is verified (Bus OK, increasing frame counter, fresh frame). Electricity meter, price and humidity are stored even when it is not. |
 | Energy | kWh per hour and day, split into space heating and hot water. Cost uses the price that applied at the time. Energy used while the app is not collecting (restarts, up to 2 h) is still counted from the meter. |
 | Energy signature | Daily kWh against outdoor temperature: what each degree colder costs. Flags days that deviate. |
 | Hourly consumption model | Gradient Boosting predicts hourly kWh. Used for "today vs expected". Validated against a simple rule of thumb. |
-| House model | Grey-box thermal model: time constant, how fast the house cools down without heat, kWh needed to store +1 °C. |
-| Heating curve analysis | Shows whether the room drifts from its setpoint as it gets colder, i.e. whether the curve is too flat or too steep. |
+| House model | Time constant measured on hours when space heating is off (free cooling), with an uncertainty range; kWh needed to store +1 °C from the energy signature. Not approved until there are enough such hours. |
+| Setback analysis | For the heat pump's calendar 4 temperature setback: a model trained on hours without setback predicts what heating would have used. Each setback shows saved, extra during recovery and net kWh and SEK over the following day, with an uncertainty. Says "no clear difference yet" until the effect is larger than the uncertainty. |
+| Heating curve analysis | Shows whether the room drifts from its setpoint as it gets colder, i.e. whether the curve is too flat or too steep. Setback and recovery hours are left out. |
 | Radiator model | A physics-based model of the radiators and the house, fitted to stable hours of space heating. It calculates the supply temperature needed to hold the room sensor's setpoint from −20 to +10 °C outdoors and compares it with what the pump delivered in hours of near-continuous heating. CURVE and the setpoint stay fixed; it suggests the local adjustments CURVE +5, 0 and −5, at most ±2 °C per step. |
-| Room temperature and cost | What ±1–2 °C indoors costs for this house per day and per month, from the energy signature and checked against the house model. |
+| Room temperature and cost | What ±1–2 °C indoors costs for this house per day and per month, from the energy signature. |
 | Usage vs price | For heating and hot water separately: average price paid against the day's average, and the share bought in each day's most expensive quarter of hours. For hot water it also shows what the same charges would have cost in the cheapest hours. |
 | Hot-water start/stop | Measured start and stop temperature from the latest normal charges, hysteresis, kWh per degree, cooling between charges and TOP-UP share, with suggested changes after six full charges. Extra charges (the TOP-UP function, legionella) are recognised by the TOP-UP flag or against the learned normal stop level, so they follow a changed max setting, and are reported separately with their energy. The immersion heater is tracked separately from its own flags and runtime counters (see below). |
 | Immersion heater | The three suspected heater-step flags are shown one by one, with a list of observed active periods. They are labelled as candidates, not as proven heater operation. If a flag is missing, the combined signal is shown as unknown instead of off, and gaps in collection are marked as uncertain. |
 | Defrost counter | A candidate value that appears to be compressor runtime since the last defrost, with a chart. It is labelled as a candidate until confirmed. |
 | Circulation pumps | The two local candidate values for the condenser pump and the heating-circuit pump, stored in the history and shown as hourly means over the last seven days. They are percentages, not measured flow. |
 | Curve changes | Observed changes to CURVE and the three local curve points are logged as events, so before/after comparisons are possible. Changes made while collection was down can be missed. The app does not change anything. |
-| Electricity price advice | Uses all known 15-minute prices including fees: the rest of today, and tomorrow once it is published at about 13:00. Shows whether preheating (within 12 h) before the most expensive hours pays off, with heat losses included, and the cheapest time to heat hot water within 24 h before it. |
+| Electricity price advice | Uses all known 15-minute prices including fees: the rest of today, and tomorrow once it is published at about 13:00. Shows whether preheating (within 12 h) before the most expensive hours pays off, with heat losses included (only with an approved house model), and the cheapest time to heat hot water within 24 h before it. |
 | Defrost | Learns a normal defrost rate per outdoor-temperature band and flags unusual days. |
 | Compressor | Starts, runtime and short cycles. |
 | Gateway health | Bus coverage, dropped frames, heap and frame age, plus an Isolation Forest anomaly model. |
 | Assistant | Swedish, local and rule-based. Answers with your own numbers. No language model, nothing leaves the house. |
 | AI report | A text summary to paste into an AI chat or a GitHub issue for deeper analysis. |
-| Home Assistant sensors | Optional `sensor.thermia_ai_*` entities (energy today, deviation, time constant, kWh per degree, warnings, price advice). |
+| Home Assistant sensors | Optional `sensor.thermia_ai_*` entities (energy today, deviation, time constant, kWh per degree, net setback saving, warnings, price advice). |
 
 All models run locally on the HAOS host using one CPU thread and are retrained every six hours. The **Learning** tab shows how far each model has come and separates *data available* from *model approved*: a model whose fitted parameters are implausible is not used, even when it has enough data. As a rule of thumb, the energy models are ready after about a week, and the house model and curve analysis become reliable after two to three weeks of varied weather.
 

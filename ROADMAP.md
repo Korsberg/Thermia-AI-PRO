@@ -1,6 +1,6 @@
 # Roadmap
 
-## Done (v0.6.0–v0.7.0)
+## Done (v0.6.0–v0.7.4)
 
 - [x] Local HAOS app with persistent history and bus verification
 - [x] Energy per hour and day, split into heating and hot water, with cost
@@ -16,17 +16,19 @@
 - [x] Hot-water extra charges, TOP-UP and immersion heater kept apart (v0.6.5–v0.6.7)
 - [x] Circulation-pump candidates, logged curve changes and model status that separates data from approval (v0.6.8–v0.6.9)
 - [x] Defrost counter and the three immersion-heater candidates with observed periods (v0.7.0)
+- [x] House model measured on free cooling, approval requires skill; setback analysis for calendar 4 with counterfactual Gradient Boosting and uncertainty; setback-active flag and setback temperature stored (v0.7.1–v0.7.4)
 
 ## Now
 
 - [ ] Field validation on the development installation through the winter (running since 2026-12-03)
 - [ ] Compare the house model, price advice and curve suggestions with real tests made through the gateway's write controls
-- [ ] Weekday setback test from 2026-12-14: the heat pump's own calendar lowers the room setpoint from 21 to 19 °C on weekdays 06:30–11:00. Weekends stay at 21 °C and serve as the comparison. Goal: an approved house model and a measured answer to whether shifting heat away from expensive hours pays off for this house
+- [ ] Weekday setback test from 2026-12-14: the heat pump's own calendar lowers the room setpoint from 21 to 19 °C on weekdays 06:30–11:00, and from 2026-12-17 also 16:30–20:30. Weekends stay at 21 °C. The setback analysis measures the net effect; first results are preliminary (0.9 ± 2.4 kWh per morning setback after 3 setbacks)
+- [ ] Check whether the gateway bus drops briefly when a calendar period starts or ends (seen once at 11:00 on 2026-12-17)
 
 ## Next
 
 - [ ] Advisory preheating plan published as `sensor.thermia_ai_*` (when and by how much, with the expected saving), once the house model is approved. The app itself stays read-only; any write is done by a separate Home Assistant automation that the user enables, with hard limits
-- [ ] Read the heat pump's calendar periods (including the weekday and evening periods set on the panel) and avoid overlaps in any suggestion
+- [ ] Avoid overlaps with the heat pump's calendar periods in any suggestion (the periods are read from v0.7.1)
 - [ ] Compare the room unit's own 0x0A temperature and displayed setpoint with the regular room temperature
 - [ ] Notifications for warnings (through the optional HA sensors)
 - [ ] Use the weather forecast for tomorrow's consumption and cost

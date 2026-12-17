@@ -43,6 +43,20 @@ All models run locally on the HAOS host using one CPU thread and are retrained e
 
 The app opens as a panel in Home Assistant through ingress. The user interface is in Swedish.
 
+### Real installation, 17 December 2026
+
+These two screenshots are from the development installation on the day v0.7.4 was installed, four days into the weekday setback test.
+
+**House (v0.7.4):** the house model is not approved yet. Space heating never stops completely during the setback, so there are no free-cooling hours. The old regression is rejected (τ 1802 h, 1 % worse than the mean). The setback analysis is preliminary after three morning setbacks: 0.9 ± 2.4 kWh net per setback, no clear difference yet. The radiator model is fitted to normal hours only.
+
+![House, real installation](assets/screenshots/real-2026-12-17-house.png)
+
+**Learning (taken with v0.7.2, same state):** the energy signature, hourly model, radiator model and setback analysis have enough data; the house model has none of the 30 hours without space heating it needs.
+
+![Learning, real installation](assets/screenshots/real-2026-12-17-learning.png)
+
+### All tabs (simulated data)
+
 > The screenshots below were rendered with **simulated test data** (35 days of a synthetic house and heat pump with a weekday morning setback from day 15) during development of v0.7.4. They show the layout, not measurements from a real installation.
 
 **Overview:** findings and advice, the XT10 digital twin and the last 48 hours.

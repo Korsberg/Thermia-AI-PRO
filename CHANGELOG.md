@@ -2,6 +2,38 @@
 
 These are development milestones. No downloadable releases are published in this repository yet.
 
+## v0.7.4 (2026-12-17)
+
+- `sensor.thermia_ai_sankning_netto` shows a number only when the setback result is reliable: at least 5 setbacks, no suspected model bias, and clearly different from zero. Otherwise it is unknown, and the preliminary figure is in the attribute `preliminart_kwh`.
+- Setback duration counts half hours (06:30–11:00 is 4.5 h, not 5 h).
+- Cost per setback is calculated only when at least 90 % of the hours have a price. The card shows how many setbacks the cost is based on.
+- The physics-check text says "best estimate" instead of "upper limit", because the saving during the setback is also a model estimate.
+
+## v0.7.3 (2026-12-17)
+
+- The setback comparison model uses *room setpoint − outdoor temperature* instead of the two separately. A raised setpoint (20 → 21 °C) is then not an extrapolation. The measured room temperature is deliberately not used, since the setback itself changes it.
+- Physics check: after a setback the house has to be reheated, so the rest of the day cannot come out clearly below the comparison. If it does, the result is marked as uncertain.
+- Results from fewer than 5 setbacks are shown as preliminary. Cost per month is shown only when the result is clearly different from zero.
+
+## v0.7.2 (2026-12-17)
+
+- History from before the setback flag was stored is labelled per calendar period, walking back from the latest occurrence. A window counts as a setback only if the room actually dropped (≥ 0.25 °C); two misses in a row mark where the schedule began. A newly added period (such as an evening setback) no longer labels old evenings.
+- Uncertain windows are excluded from the comparison data for that window and 12 h after, not for the whole day.
+
+## v0.7.1 (2026-12-17)
+
+- **House model no longer approved on weak evidence.** The room sensor controls the heat (room factor), so heat and room temperature depend on each other in normal hours and cannot be separated by the old regression. In v0.7.0 it could show as ready with a time constant of several hundred hours and no skill.
+  - The time constant is now measured on hours when space heating is off (free cooling, e.g. during a setback), with an uncertainty range.
+  - The cost of storing 1 °C is the energy signature's loss per degree and hour times the time constant.
+  - The old regression is used only if it is at least 15 % better than the mean and gives a plausible time constant (20–400 h).
+- Preheating advice is shown only with an approved house model.
+- **New: setback analysis** for the heat pump's calendar 4 temperature setback. A Gradient Boosting model trained on hours without setback predicts the heating energy the house would have used. Each setback is compared over the following day (until the next setback, at most 24 h): saved during the setback, extra during the rest of the day, and net in kWh and SEK. Uncertainty comes from day-wise cross-validation.
+- **New data:** the setback-active flag (06E1) and the setback temperature (03E8) are stored with every sample. Two columns are added automatically; the schema stays at version 2.
+- Heating curve analysis and the radiator model skip setback and recovery hours, so the room is no longer compared with 21 °C while the pump is holding 19 °C. A raised setpoint also counts as recovery.
+- The radiator model never suggests a lower supply while the room is on average below its setpoint.
+- New optional sensor: `sensor.thermia_ai_sankning_netto`.
+- The assistant answers "What does the setback save?".
+
 ## v0.7.0 (2026-12-10)
 
 - Defrost counter: shows a candidate value that appears to be compressor runtime since the last defrost, with a chart. History starts at the upgrade.

@@ -43,31 +43,31 @@ All models run locally on the HAOS host using one CPU thread and are retrained e
 
 The app opens as a panel in Home Assistant through ingress. The user interface is in Swedish.
 
-> The screenshots below were rendered with **simulated test data** (25 days of a synthetic house and heat pump) during development of v0.6.4. They show the layout, not measurements from a real installation.
+> The screenshots below were rendered with **simulated test data** (35 days of a synthetic house and heat pump with a weekday morning setback from day 15) during development of v0.7.4. They show the layout, not measurements from a real installation.
 
 **Overview:** findings and advice, the XT10 digital twin and the last 48 hours.
 
-![Overview](assets/screenshots/v0.6.4-overview.png)
+![Overview](assets/screenshots/v0.7.4-overview.png)
 
 **Energy:** daily consumption split into heating and hot water, daily cost, the energy signature and the hourly model.
 
-![Energy](assets/screenshots/v0.6.4-energy.png)
+![Energy](assets/screenshots/v0.7.4-energy.png)
 
-**House:** house model, heating curve analysis, the radiator model with suggested local curve adjustments, the cost of room temperature, and room temperature against the setpoint.
+**House:** house model, heating curve analysis, the setback analysis with saved, recovery and net energy per setback, the radiator model with suggested local curve adjustments, the cost of room temperature, and room temperature against the setpoint.
 
-![House](assets/screenshots/v0.6.4-house.png)
+![House](assets/screenshots/v0.7.4-house.png)
 
 **Electricity price:** the coming 24 hours with the cheapest and most expensive hours, advice, and how heating and hot water line up with the price.
 
-![Electricity price](assets/screenshots/v0.6.4-electricity-price.png)
+![Electricity price](assets/screenshots/v0.7.4-electricity-price.png)
 
 **Hot water and operation:** hot-water cycles and start/stop temperatures, kWh per cycle, start hours, defrost baseline and compressor statistics.
 
-![Hot water and operation](assets/screenshots/v0.6.4-hot-water-and-operation.png)
+![Hot water and operation](assets/screenshots/v0.7.4-hot-water-and-operation.png)
 
 **Learning:** what the models have learned so far.
 
-![Learning](assets/screenshots/v0.6.4-learning.png)
+![Learning](assets/screenshots/v0.7.4-learning.png)
 
 ## Architecture
 

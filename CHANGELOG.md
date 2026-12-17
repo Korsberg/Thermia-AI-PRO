@@ -2,6 +2,10 @@
 
 These are development milestones. No downloadable releases are published in this repository yet.
 
+## v0.7.6 (2026-12-17)
+
+- Digital twin aligned with the Pulse V2 card: heating-circuit buffer tank (tank 07D0), weighted hot-water temperature (candidate), hot-water mode, ΔT across the radiators and the condenser, immersion-heater steps 1–3 shown separately (candidates), and mode lamps for compressor, heating, hot water, TOP-UP and defrost.
+
 ## v0.7.5 (2026-12-17)
 
 - The digital twin shows more values from gateway firmware V74 (display only, not stored): outdoor-unit ambient sensor, current, running/idle, the outdoor unit's target (candidate), hot gas (discharge pipe), high pressure, refrigerant 1 and 2, expansion valve, compressor temperature and starts today. The four-way valve (candidate) is shown when active.

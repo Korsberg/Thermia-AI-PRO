@@ -2,6 +2,10 @@
 
 These are development milestones. No downloadable releases are published in this repository yet.
 
+## v0.7.8 (2026-12-17)
+
+- Digital twin: when the compressor frequency is missing, ΔT is marked "compressor unknown" instead of "idle". Before, a missing frequency was read as a stopped compressor.
+
 ## v0.7.7 (2026-12-17)
 
 - The digital twin separates confirmed from unknown:

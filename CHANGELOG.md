@@ -2,6 +2,11 @@
 
 These are development milestones. No downloadable releases are published in this repository yet.
 
+## v0.7.9 (2026-12-18)
+
+- The house model measures cooling on minute data: every stop in heating of at least 40 minutes counts (the first 20 minutes after the stop are skipped because the radiators still give off heat). Before, whole hours with almost no heating were required, which gave zero hours on the development installation even though the heat pump stood still for several hours during the evening setback. The accepted time constant is raised to 800 h (from 400 h), as the house is heavy.
+- Digital twin: shorter ΔT label at the condenser.
+
 ## v0.7.8 (2026-12-17)
 
 - Digital twin: when the compressor frequency is missing, ΔT is marked "compressor unknown" instead of "idle". Before, a missing frequency was read as a stopped compressor.

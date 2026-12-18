@@ -1,6 +1,6 @@
 # AI and machine learning in Thermia AI PRO
 
-This page describes what v0.7.4 implements. Everything runs locally on the Home Assistant host. No cloud service and no language model are used.
+This page describes what v0.7.9 implements. Everything runs locally on the Home Assistant host. No cloud service and no language model are used.
 
 ## Pipeline
 
@@ -21,7 +21,7 @@ Heat-pump values are stored only while communication is verified: Bus OK must be
 | --- | --- | --- | --- |
 | Energy signature | Robust linear regression on daily values | kWh per day against outdoor temperature; flags deviating days | 7 full days, 3 °C spread |
 | Hourly consumption | Gradient Boosting (scikit-learn) | kWh per hour from outdoor temperature, the 6-hour outdoor average, time of day and setpoint | 168 complete hours |
-| House model | Free-cooling regression + energy signature | Time constant (with range), cooling rate, kWh per stored °C | 30 hours without space heating |
+| House model | Free-cooling regression + energy signature | Time constant (with range), cooling rate, kWh per stored °C | 30 hours in at least 5 stops of 40 min or more |
 | Setback analysis | Counterfactual Gradient Boosting | Net kWh and SEK per calendar-4 setback, with uncertainty | 120 hours without setback |
 | Heating curve | Regression of daily room deviation against outdoor temperature | Whether the curve is too flat or too steep, or offset | 10 days, 5 °C spread |
 | Defrost baseline | Rates per outdoor-temperature band | Normal defrosts per day; flags at least double the normal rate | 12 h per band |
@@ -31,11 +31,11 @@ Heat-pump values are stored only while communication is verified: Bus OK must be
 
 The heat pump's room factor makes the heat follow the room sensor. In normal hours, heat input and room temperature therefore depend on each other (a closed loop), and a regression of room change on outdoor difference and heat cannot separate the two. In v0.7.0 this regression could be approved with a time constant of several hundred hours and no predictive skill. From v0.7.1:
 
-1. **Time constant from free cooling.** Hour pairs where space heating is off (and was almost off the hour before, so radiator after-heat is excluded) are fitted to
+1. **Time constant from free cooling.** Stops in the minute data where the compressor does not heat (no space heating, hot water or defrost) and that last at least 40 minutes are used. The first 20 minutes after each stop are skipped, since the radiators still give off heat. Each stop gives the room's cooling rate (least squares over the stop) and the mean outdoor − room difference, weighted by its length. The stops are fitted to
 
    dT_room/dt = (T_out − T_room) / τ + g
 
-   where `g` is free heat. If the spread in T_out − T_room is too small to separate `g`, the fit goes through the origin, which makes τ somewhat long. A bootstrap gives the uncertainty. The model is approved when τ is 15–400 h and the relative uncertainty is below 35 %.
+   where `g` is free heat. If the spread in T_out − T_room is too small to separate `g`, the fit goes through the origin, which makes τ somewhat long. A bootstrap gives the uncertainty. The model is approved when τ is 15–800 h, there are at least 30 hours in at least 5 stops, and the relative uncertainty is below 35 %.
 2. **Storage cost from the energy signature.** In steady state the house loses −k/24 kWh of electricity per hour and °C (k from the energy signature), so storing 1 °C costs (−k/24) · τ kWh.
 3. **Old regression as fallback.** ΔT_room = a · Σ(T_out − T_room) · Δt + b · E_heat + c on 3- and 6-hour windows is used only if it is at least 15 % better than the mean on held-out data and gives a plausible time constant.
 

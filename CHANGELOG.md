@@ -2,6 +2,138 @@
 
 These are development milestones. No downloadable releases are published in this repository yet.
 
+## v0.7.21.3 (2026-12-25)
+
+- **AI Self-Check.** The app reads already frozen, resolved outcomes for the *shown* model, separately for the 1-hour and 24-hour forecasts. It compares the latest 7 complete local days with the previous 28. At least 5 of 7 and 14 of 28 days are required, each with at least 12 valid outcomes, plus a qualified day within the last two days. Daily MAE values are weighted equally. The current day, missing outcomes, other model candidates and forecasts issued too late are left out.
+- Yellow when MAE has risen by at least 30 % *and* 0.05 kWh/h, on at least 60 % of the current qualified days (at least three). Red when the rise is at least 100 % *and* 0.15 kWh/h, with the same repetition rule. A separate interval check is yellow below 70 % and red below 55 % coverage of the nominal 80 % interval, when at least 48 intervals exist and low coverage recurs.
+- Grey when the evidence is insufficient or stale, or the current model is missing. Green means stable against the model's own history, not a proof of absolute forecast quality.
+- The card shows MAE, bias, interval hit rate and the evidence used, and separates a deviation from a proven cause. A clear warning appears on Overview, Advice, Forecasts and in the Assistant / AI report. There is no extra retraining beyond the existing six-hour routine, and no automatic model switch or control input.
+- Schema 2, model selection, training algorithms, PS-LITE, firmware handling and the v0.7.21.2 backup guard are unchanged. The app still controls nothing.
+
+## v0.7.21.2 (2026-12-25)
+
+- The upgrade snapshot is also taken when the database has observations, quality rows, events or forecasts but no samples. A valid SQLite file is not enough: the Thermia schema and the SHA-256 digest must match the registered copy.
+- Before every actual opt-in thinning or aggregation, a fresh, unique, synced, complete snapshot is taken under the write lock. A failure blocks all deletion. DELETE and the minute-to-hour aggregation run in the same transaction. No copy is taken when no rows will be removed, and snapshots are not pruned automatically. `thin_old_data: false` remains the default.
+- RC model: sums of squares are guarded against a negative rounding error, and an empty profile is handled. A separate sensitivity test varies a hypothetical temperature-dependent COP multiplier by ±30 %. The statistical 80 % interval is kept; a clearly separate scenario interval is added. Large sensitivity or a search-bound hit marks the model as limited. The same cautious interval is used as RC input for setback assessment. No real COP and no physical-model precision are claimed.
+- The 24-hour reference uses the same local clock hour two calendar days before the target. If that hour occurs twice, the latest completed occurrence is used. If the hour is missing, the forecast is omitted. Older frozen forecasts are left unchanged. ML selection is unchanged.
+- The installation notes use a private staging directory outside `/config/www`.
+- Schema 2 is unchanged. No new control and no firmware change.
+
+## v0.7.21.1 (2026-12-25)
+
+- Thinning and aggregation (`cleanup` and candidate thinning) now require a current, verified backup from this version (`has_verified_backup`). An older event-log marker from v0.7.20 or v0.7.21 is no longer enough.
+- On first start the app takes a new checked backup even if the database has already been run with v0.7.21. If the latest marker says the database was new (no samples at upgrade), thinning is allowed only after the later per-cleanup snapshot rules. Otherwise the named file must exist, be a non-empty regular file, open read-only in SQLite and pass `PRAGMA quick_check` with `ok`. If the file is missing, empty, damaged or unreadable, nothing is deleted or aggregated.
+- When thinning is requested (`thin_old_data: true`) but the backup cannot be verified, a clear `[WARN]` is written and nothing is removed.
+- `cleanup` now counts the rows actually removed in each table. The return value is still the total, with the breakdown available for the log.
+- The `forecasts_immutable` trigger now also protects model version (`version`) and training time (`trained_at`). A database from v0.7.21 receives the stricter trigger automatically at start. Existing forecast rows are not rewritten. Outcomes (`actual`, `resolved_at`, `state`) are still filled in as before.
+- Schema 2 is unchanged, so v0.7.21 and older can still open the database. The app still controls nothing. `thin_old_data` remains `false` by default.
+
+## v0.7.21 (2026-12-24)
+
+- **History is kept by default.** Thinning is off. No samples, minute values, battery values or quality rows are deleted or aggregated automatically. New option `thin_old_data` (default `false`). With `true`, the v0.7.20 limits apply: samples 400 days, other measurements 365 days, battery values 90 days, quality log 120 days, and hourly values for candidate signals after 14 days.
+- Before first start a checked backup is taken. If it fails, forecast history does not start. A clock jump backwards can no longer overwrite stored history.
+- **Untouched final test.** The last 20 % of hours no longer affect which model is chosen, whether it is used, or the interval width. "Today vs expected" is judged by a model that was not trained on today's hours.
+- **Immutable forecast log.** Forecasts for the next hour and for 24 hours ahead are stored in a new `forecasts` table *before* the outcome, cannot be changed afterwards, and are compared automatically. MAE, bias, MAPE and interval hit rate are followed over time. A verdict of ML against Ridge, the rule of thumb and persistence requires at least 28 days and a 99 % interval. Otherwise the page says there is too little history.
+- **House cross-check.** The RC model, free cooling and the energy signature are compared with intervals: compatible, contradictory, or too uncertain. The RC model is marked limited when the time constant is estimated above 250 h, because the interval then proved too narrow in tests.
+- **PS-LITE, read-only.** The profitability formula and the price sensors are recomputed from the supplied draft, and the app shows whether the installed sensors agree. Hourly import cap, solar, measured battery efficiency and the heat-pump electricity price are split into Measured, Calculated and Hypothesis.
+- New **Forecasts** tab with charts. The model card shows why a model was chosen or rejected. Advice is marked as a hypothesis until it is verified. The Health tab shows storage size.
+- Analysis and training run at lower priority so collection and the dashboard stay responsive. numpy, scipy, scikit-learn, joblib, threadpoolctl and cloudpickle are pinned in the image.
+- Schema 2 is unchanged apart from the new `forecasts` table, added after a backup. The app still controls nothing and makes no new Home Assistant writes.
+
+## v0.7.20 (2026-12-24)
+
+- **Multi-model comparison.** At every retrain (every six hours) the app compares a rule of thumb, Ridge, Gradient Boosting, Random Forest and Extra Trees with 4-fold chronological validation and a final test on the last 20 %. In this version the final test still took part in model selection; v0.7.21 made that test independent.
+- The simplest adequate model is used: a more advanced model is chosen only when its error is more than 5 % lower both in cross-validation (at least 3 of 4 blocks) and in the selection test. A model is used only if it beats both the rule of thumb and a simple mean by at least 3 %, in at least 3 of 4 blocks and in the selection test.
+- An 80 % interval is shown on the forecast, from real forecast errors. Models older than 48 h, malformed or implausible fall back to the rule of thumb. The app still starts without scikit-learn.
+- New tabs and analyses: **Curve** (verification of CURVE +5, 0 and −5, comfort guard, room-sensor influence, lowest observed compressor duty, scatter plot); **House** RC model with uncertainty (never narrower than ±15 %, wider when days are noisy); cooling, safe setback and preheating; **Maintenance** against the installation's own 28-day reference (heat per day, compressor power, ΔT, defrost, hot water). Circulation pumps stay unverified candidates.
+- Night charging is checked against the prices at decision time. Car and battery context, cost with quarter-hour prices, and model cost are shown. Data quality, gateway health per day, and a split into Fact, Hypothesis and Verified conclusion.
+- Fixes: the setback model is validated in contiguous day blocks; the house regression chooses window length on its own non-overlapping block; curve-analysis uncertainty accounts for days hanging together; the anomaly model judges only hours it was not trained on; the radiator model gives no suggestion when the after-test is poor. Minute values for candidate signals were aggregated to hourly values after 14 days (this automatic thinning was turned off in v0.7.21). Energy during gaps longer than 2 hours is counted, spread evenly and marked as estimated. Implausible values, spikes and false counter readings are cleaned in the analysis, not in the database.
+- Schema 2 is unchanged. A backup is taken before first start. The app still controls nothing.
+
+## v0.7.19.1 (2026-12-24)
+
+- Days without an energy measurement are shown as "–" instead of 0 kWh / 0 SEK. The report shows measured hours and the setpoint per day.
+- The energy signature and follow-up scale partly measured days to 24 h without counting gap energy twice.
+- The hourly model is validated chronologically in three steps and used only if it beats the rule of thumb. An old model is removed if retraining fails.
+- Learning bars show quality when there is enough data but the model is not approved.
+- Battery: PS-LITE's stored decision and the app's worked example are kept apart; a contradiction is stated.
+- Grid import: missing hours are explained, and the meter difference including gaps is shown.
+- The anomaly model warns only after at least 3 marked hours. Dropped frames are counted correctly after a restart.
+- Smaller fixes: compressor starts over 24 h, defrost comparison, the pump check's "today", setbacks with missing hours, charges per day, price lists without a time zone, negative bars.
+- An energy counter that stands still for at least an hour while the power sensor shows consumption is counted from power. Impossible values (for example 0 °C indoors or in the tank) are stored as unknown.
+- The web server answers only Home Assistant ingress.
+- Schema 2 is unchanged. The app controls nothing.
+
+## v0.7.19 (2026-12-23)
+
+- Grid cost: an interval that starts exactly at a quarter-hour price change still uses the new price, but is now marked as estimated. Two readings cannot show exactly when the price sensor updated. Intervals that end exactly at the change still use the previous price, without an estimate.
+- The cost card states that grid cost is not exact and is not a basis for savings assessments.
+
+## v0.7.18 (2026-12-23)
+
+- Fixes after review of v0.7.17 (which was not installed). Grid cost: an interval that ends exactly at a quarter-hour change uses the previous price; one that starts exactly at the change uses the new price (v0.7.19 later marked the latter as estimated). Only intervals with the change inside are split by time and marked estimated.
+- The time split assumes even consumption over 5 minutes. Pump start/stop or meter resolution can make the amount slightly wrong, so that part is reported separately.
+- Preheating: the "too uncertain" text is shown only when uncertainty is what stops the model. If the time constant is implausible (outside 15–800 h), that reason is shown.
+
+## v0.7.17 (2026-12-23)
+
+- Curve advice: "wait until the setback test has a reliable result" is replaced with "keep collecting comparable days and evaluate again". The curve suggestion is shown as a hypothesis while the setback is followed.
+- Grid cost: intervals that contain a quarter-hour price change now use the price before and after, with energy split by time. That part is reported separately as estimated. Intervals that cannot be split (more than one possible change) are shown as price changes as before.
+- Preheating and the house model: when measuring time is enough but the time constant is still too uncertain, the text now says so, with the needed ±35 % limit.
+- The marker for two app readings and the internal tracking event are hidden in the interface and the assistant. They remain in the database so follow-up still works.
+- No new entities. Schema 2 is unchanged. The app controls nothing.
+
+## v0.7.16
+
+- Hot-water blocking is not suggested when the time between charges is unknown. An estimated interval is not a guarantee of comfort or future hot-water need.
+- Curve advice says wait when analyses or curve points point in opposite directions. A missing room analysis, room deviation or comparable points gives no change advice. Older incompatible suggestions in other views point to Advice.
+- Every curve point and setting needs two consecutive valid app readings, without a gap or bus outage, before a change is logged. This does not prove two separate updates from the pump. Follow-up uses only new marked events after this version. Earlier events and other history are kept.
+- The cost picture shows missing evidence as unknown and states coverage of energy and prices. Price scenarios are kept apart from actual grid purchase and do not include the battery's real cost.
+- Setback and assistant texts mark model estimates and do not claim a certain saving when uncertainty is missing. A lower outcome after a setback is no longer described as physically impossible.
+- Bus verification, schema 2 and pump control are unchanged. Optional publishing of the app's own sensors works as before.
+
+## v0.7.15 (2026-12-23)
+
+- New **Advice** tab with one Recommendations card. Each piece of advice shows the action, why, an estimate in SEK per month with an interval, certainty, comfort impact and how the app will follow it up. Evidence is marked Measured, Model or Assumption. When data are too weak the card says "No advice yet".
+  - Heating curve: the radiator model and the room analysis are weighed into one piece of advice. If they disagree, the advice is wait.
+  - Hot water – times: a concrete blocking window for calendar 1 from 14 days of hourly prices, when charges start and how long the tank lasts. The gain is counted against the hours immediately after the block, not against the day's average. Overlap with PS-LITE's no-import window is mentioned.
+  - Hot water – stop temperature: starts from the set stop. A suggestion only from 55 °C.
+  - Temperature setback and preheating: no advice while the effect is smaller than the uncertainty.
+- **Before/after follow-up**: changes to CURVE points, the room setpoint and hot-water start/stop are logged. A new setting must be read twice in a row before it is logged. The app compares 10 days before and after: heating against the energy signature (weather-normalised), hot water in kWh per day, room deviation, and starts or charges. The result is "too early" (fewer than 4 complete days), "no reliable difference" or a measured change with ±. A large weather difference and several nearby changes are marked.
+- **Cost picture** for the last 7 complete days: bought from the grid, battery charge and delivery (with measured time), heat-pump kWh and SEK, of which heating and hot water. The setback's model estimate is shown separately with ±.
+- **Pump health** at the top of the Health tab: radiator ΔT in stable heating by outdoor-temperature band, compressor starts and defrosts at similar outdoor temperature, and short runs — compared with the installation's own earlier operation. Candidate signals are not used.
+- The assistant weights topic words instead of taking the first hit. New topics: recommendations, follow-up, cost, battery and PS-LITE, pump health. Questions without data, or without a match, get an honest "cannot answer".
+- Three new optional sensors: `sensor.thermia_ai_rekommendation`, `sensor.thermia_ai_kurvrad`, `sensor.thermia_ai_varmvattenrad`.
+- Still read-only. Schema 2 is unchanged.
+
+## v0.7.14 (2026-12-21)
+
+- Battery & heat uses the same battery-level sensor as collection on the Energy tab. Both tabs now show the same value, and 0 % means the battery is at its lowest allowed level. The entity can be changed in `cooperation_entities.soc`.
+
+## v0.7.13 (2026-12-21)
+
+- Battery & heat: the profitability decision is shown with the time it was taken. The time comes from when the decision automation last ran; the select entity's own change time is not used, because it stays still when the same decision is chosen again. The automation entity can be changed in configuration.
+- Grid-import cost separates price changes from gaps: intervals where the price changes at a quarter-hour are shown as price changes not included; missing data as gaps.
+
+## v0.7.12 (2026-12-21)
+
+- The empty-battery notice during no-import is checked against the import meter: measured import, no increase on the meter, or "grid purchase may occur" when the points are not enough. A low battery level is not in itself treated as grid purchase.
+
+## v0.7.11 (2026-12-21)
+
+- Battery and PS-LITE values are stored every five minutes instead of every minute. Live values on the tab still update every minute. Totals now allow up to 15 minutes between two points.
+- Battery and PS-LITE rows were then cleaned after 90 days (other observations after 365 days). From v0.7.21 that automatic thinning is off unless `thin_old_data` is enabled.
+- The Battery & heat tab uses Swedish number format. A new notice appears when no-import is active but the battery is almost empty (at most 5 %). Grid purchase is checked against the import meter during no-import over the last 30 minutes (at least 10 minutes of continuous measurement).
+- Schema 2 is unchanged.
+
+## v0.7.10
+
+- First Battery & heat tab: PS-LITE night span, charge window, no-import and stored decision, plus battery level and power.
+- Collects the battery energy counters and grid import in the existing observations from the installation day. Only continuous intervals are summed, and coverage is reported. Schema 2 is unchanged.
+- Shows approximate cost of measured grid import in intervals with a known unchanged price. Also shows price comparisons as scenarios and the existing setback analysis. No calculation of actual battery gain or of the setback's combined effect was added.
+- No changes to control or pump communication.
+- The car's reported connection, charging mode and power are shown separately, with unknown or conflicting state where needed. Car energy and cost are not calculated.
+
 ## v0.7.9 (2026-12-18)
 
 - The house model measures cooling on minute data: every stop in heating of at least 40 minutes counts (the first 20 minutes after the stop are skipped because the radiators still give off heat). Before, whole hours with almost no heating were required, which gave zero hours on the development installation even though the heat pump stood still for several hours during the evening setback. The accepted time constant is raised to 800 h (from 400 h), as the house is heavy.
